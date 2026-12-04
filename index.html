@@ -376,6 +376,64 @@ const INST={
     g.beginPath();g.ellipse(0,-28,18,7,0,0,7);pth(g,GL,OL,2);g.restore();
   },
 };
+INST.trumpet=function(g){
+  // 下方調音管迴圈、左側彎管
+  tubeS(g,()=>g.roundRect(-14,22,78,22,11),7,GD,OL);
+  tubeS(g,()=>{g.moveTo(-26,24);g.lineTo(-48,24);g.arc(-48,5,19,Math.PI/2,-Math.PI/2);g.lineTo(-30,-14)},8,GD,OL);
+  // 吹管
+  tubeS(g,()=>{g.moveTo(-84,6);g.lineTo(-26,6)},7,GD,OL);
+  g.beginPath();g.moveTo(-100,1);g.lineTo(-86,3);g.lineTo(-86,9);g.lineTo(-100,11);g.closePath();pth(g,GL,OL,2.5);
+  // 主管 + 喇叭口
+  tubeS(g,()=>{g.moveTo(-30,-14);g.lineTo(34,-14)},8,GD,OL);
+  g.beginPath();g.moveTo(30,-19);g.bezierCurveTo(60,-19,82,-24,96,-44);g.lineTo(96,16);g.bezierCurveTo(82,-4,60,-9,30,-9);g.closePath();pth(g,GD,OL);
+  g.beginPath();g.ellipse(96,-14,7,30,0,0,7);pth(g,GL,OL);
+  // 三個活塞
+  for(const x of[-20,-3,14]){
+    g.beginPath();g.roundRect(x-6,-24,12,58,3);pth(g,GD,OL);
+    g.beginPath();g.rect(x-8,30,16,7);pth(g,GL,OL,2.5);
+    g.beginPath();g.rect(x-2,-34,4,10);pth(g,GL,OL,2);
+    g.beginPath();g.ellipse(x,-37,7,4,0,0,7);pth(g,GL,OL,2.5);
+  }
+};
+INST.trombone=function(g){
+  tubeS(g,()=>{g.moveTo(50,18);g.lineTo(-94,18);g.arc(-94,24,6,-Math.PI/2,Math.PI/2,true);g.lineTo(66,30);g.arc(66,7,23,Math.PI/2,-Math.PI/2,true);g.lineTo(10,-16)},5,GD,OL);
+  g.beginPath();g.moveTo(12,-20);g.bezierCurveTo(-10,-20,-26,-24,-40,-42);g.lineTo(-40,10);g.bezierCurveTo(-26,-8,-10,-12,12,-12);g.closePath();pth(g,GD,OL);
+  g.beginPath();g.ellipse(-40,-16,6,26,0,0,7);pth(g,GL,OL);
+  for(const x of[4,40]){g.beginPath();g.rect(x-2.5,-16,5,34);pth(g,GD,OL,2)}
+  g.beginPath();g.rect(-74,16,5,16);pth(g,GL,OL,2);
+  g.beginPath();g.moveTo(50,15);g.lineTo(62,13);g.lineTo(62,23);g.lineTo(50,21);g.closePath();pth(g,GL,OL,2.5);
+};
+INST.horn=function(g){
+  const cx=-12,cy=4;
+  tubeS(g,()=>g.arc(cx,cy,50,0,Math.PI*2),7,GD,OL);tubeS(g,()=>g.arc(cx+3,cy+3,34,0,Math.PI*2),5,GD,OL);
+  // 吹管與吹嘴
+  tubeS(g,()=>{g.moveTo(-44,-20);g.quadraticCurveTo(-70,-34,-92,-30)},5,GD,OL);
+  g.beginPath();g.moveTo(-90,-34);g.lineTo(-102,-36);g.lineTo(-102,-24);g.lineTo(-90,-26);g.closePath();pth(g,GL,OL,2.5);
+  // 旋轉閥
+  for(const[x,y]of[[-30,-22],[-14,-30],[2,-22]]){g.beginPath();g.arc(x,y,8,0,7);pth(g,GL,OL,2.5);g.beginPath();g.arc(x,y,3,0,7);pth(g,OL)}
+  // 大喇叭口朝右下
+  g.save();g.translate(30,34);g.rotate(.5);
+  g.beginPath();g.moveTo(-6,-6);g.bezierCurveTo(24,-6,48,-12,66,-40);g.lineTo(66,40);g.bezierCurveTo(48,12,24,6,-6,6);g.closePath();pth(g,GD,OL);
+  g.beginPath();g.ellipse(66,0,9,40,0,0,7);pth(g,GL,OL);g.beginPath();g.ellipse(66,0,5,30,0,0,7);pth(g,'#e8c46a');
+  g.restore();
+};
+INST.sax=function(g){
+  // 吹管頸 + 吹嘴
+  tubeS(g,()=>{g.moveTo(-4,-62);g.quadraticCurveTo(-4,-90,-34,-90)},8,GD,OL);
+  g.beginPath();g.moveTo(-32,-95);g.lineTo(-56,-91);g.lineTo(-56,-85);g.lineTo(-32,-85);g.closePath();pth(g,BK);
+  // 管身：上細下粗，底部 U 形，右側喇叭口朝上
+  g.beginPath();
+  g.moveTo(-11,-62);g.lineTo(-21,40);g.bezierCurveTo(-21,98,64,98,64,40);g.lineTo(62,-2);
+  g.lineTo(30,-2);g.lineTo(30,40);g.bezierCurveTo(30,64,4,64,4,40);g.lineTo(3,-62);g.closePath();pth(g,GD,OL);
+  g.save();g.translate(46,0);g.rotate(.32);
+  g.beginPath();g.moveTo(-16,2);g.bezierCurveTo(-17,-12,-22,-22,-28,-30);g.lineTo(28,-30);g.bezierCurveTo(22,-22,17,-12,16,2);g.closePath();pth(g,GD,OL);
+  g.beginPath();g.ellipse(0,-30,28,8,0,0,7);pth(g,GL,OL);g.beginPath();g.ellipse(0,-29,20,4.5,0,0,7);pth(g,'#e8c46a');
+  g.restore();
+  // 按鍵
+  for(const[x,y]of[[-6,-44],[-7,-28],[-9,-12],[-10,4],[-11,20]]){g.beginPath();g.arc(x,y,5,0,7);pth(g,'#fffaf0',OL,2)}
+  g.lineWidth=2;g.strokeStyle=OL;g.beginPath();g.moveTo(-17,-40);g.lineTo(-22,30);g.stroke();
+  g.beginPath();g.arc(20,74,7,0,7);pth(g,GL,OL,2);g.beginPath();g.arc(42,72,6,0,7);pth(g,GL,OL,2);
+};
 const stickerCache={};
 function sticker(name,x,y,size,rot,flip){
   let c=stickerCache[name];
