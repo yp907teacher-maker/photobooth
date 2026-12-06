@@ -473,7 +473,7 @@ function holly(x,y){
 
 /* ---------- 版型選單 ---------- */
 // 目前只開放的版型（想加回其他版型，把名稱加進這個清單：strip grid film bear cloud heart note brass xmas）
-const KEEP=['xmas'];
+const KEEP=['xmas','brass'];
 for(const k of Object.keys(L))if(!KEEP.includes(k))delete L[k];
 if(KEEP.length<2)$('layouts').style.display='none';
 if(!KEEP.some(k=>['strip','grid'].includes(k)))$('frame').closest('label').style.display='none';
