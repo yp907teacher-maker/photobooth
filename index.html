@@ -236,7 +236,6 @@ const L={
    for(let k=0;k<2;k++){const ox=k*HALF;
      cells(ox).forEach(c=>framed(c.i,'round',c.x,c.y,c.w,c.h,12,'#fff6e0'));
      cells(ox).forEach(c=>{const[n,r,b,rot]=set[k][c.i];
-       sticker(n,r?c.x+c.w-66:c.x+66,b?c.y+c.h-56:c.y+56,180,rot);
        noteAt(r?c.x-18:c.x+c.w+22,c.y+90+(c.i%2)*130,15,'#f6d77a');});
      text($('caption').value,ox+300,1680,fitFont($('caption').value,330,62,s=>`700 ${s}px "Mountains of Christmas", cursive`),'#f6d77a');
      text(dateStr(),ox+300,1730,'26px '+TC,'#fff6e0');
