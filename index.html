@@ -472,6 +472,11 @@ function holly(x,y){
 }
 
 /* ---------- 版型選單 ---------- */
+// 目前只開放的版型（想加回其他版型，把名稱加進這個清單：strip grid film bear cloud heart note brass xmas）
+const KEEP=['xmas'];
+for(const k of Object.keys(L))if(!KEEP.includes(k))delete L[k];
+if(KEEP.length<2)$('layouts').style.display='none';
+if(!KEEP.some(k=>['strip','grid'].includes(k)))$('frame').closest('label').style.display='none';
 $('layouts').innerHTML=Object.entries(L).map(([k,o])=>`<button data-k="${k}">${o.name}<small>${o.sub}・${o.n} 張</small></button>`).join('');
 $('layouts').onclick=e=>{const b=e.target.closest('button');if(b&&!busy)pick(b.dataset.k)};
 function pick(k){
@@ -606,7 +611,7 @@ async function upload(){
   }catch(e){msg.textContent='上傳失敗：'+e.message+'（檢查網路、Apps Script 網址和密碼）'}
 }
 $('up').onclick=upload;
-pick('strip');
+pick(KEEP[0]);
 document.fonts.ready.then(render);
 startCam('',true);fitStage();
 }
