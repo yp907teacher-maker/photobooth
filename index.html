@@ -563,25 +563,32 @@ addEventListener('resize',fitStage);
 
 /* ---------- 相機 ---------- */
 const isCanon=l=>/canon|eos/i.test(l||'');
-async function startCam(id,auto){
-  if(stream)stream.getTracks().forEach(t=>t.stop());
-  try{
-    const res={width:{ideal:1920},height:{ideal:1080}};
-    const vid=id==='front'?{facingMode:'user',...res}:id==='back'?{facingMode:{ideal:'environment'},...res}:id?{deviceId:{exact:id},...res}:res;
-    stream=await navigator.mediaDevices.getUserMedia({video:vid,audio:false});
-    const devs=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput');
-    const canon=devs.find(d=>isCanon(d.label));
-    if(auto&&canon&&stream.getVideoTracks()[0].getSettings().deviceId!==canon.deviceId)return startCam(canon.deviceId);
-    v.srcObject=stream;$('err').textContent='';
-    const now=stream.getVideoTracks()[0].getSettings().deviceId;
-    const esc=t=>t.replace(/[<>&"]/g,'');
-    $('cam').innerHTML=
-      `<option value="front" ${id==='front'?'selected':''}>📱 手機前鏡頭（自拍）</option><option value="back" ${id==='back'?'selected':''}>📱 手機後鏡頭</option>`+
-      devs.map((d,i)=>`<option value="${esc(d.deviceId)}" ${d.deviceId===now&&id!=='front'&&id!=='back'?'selected':''}>${isCanon(d.label)?'📷 Canon R6（EOS Webcam）':'🎥 '+esc(d.label||'相機 '+(i+1))}</option>`).join('');
-    if(id==='back'||id==='front'){$('mirror').checked=id==='front';v.classList.toggle('mirror',id==='front')}
-  }catch(e){$('err').textContent='開不了相機：'+e.message+'。請允許瀏覽器使用相機，並確認相機有連上（R6 要先開 EOS Webcam Utility、切到錄影模式）。'}
+const esc=t=>String(t).replace(/[<>&"]/g,'');
+const camSaved={get(){try{return localStorage.getItem('pbCam')||''}catch(e){return''}},set(v){try{localStorage.setItem('pbCam',v)}catch(e){}}};
+async function fillCams(id,now){
+  let devs=[];try{devs=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput')}catch(e){}
+  const opt=(val,label)=>`<option value="${esc(val)}" ${val===id||(!['front','back'].includes(id)&&val===now)?'selected':''}>${label}</option>`;
+  $('cam').innerHTML=opt('front','📱 手機前鏡頭（自拍）')+opt('back','📱 手機後鏡頭')+
+    devs.filter(d=>d.deviceId).map((d,i)=>opt(d.deviceId,isCanon(d.label)?'📷 Canon 相機（EOS Webcam）':'🎥 '+esc(d.label||'相機 '+(i+1)))).join('');
 }
-$('cam').onchange=e=>startCam(e.target.value);
+async function startCam(id){
+  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
+  const res={width:{ideal:1920},height:{ideal:1080}};
+  const vid=id==='front'?{facingMode:'user',...res}:id==='back'?{facingMode:{ideal:'environment'},...res}:id?{deviceId:{exact:id},...res}:res;
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:vid,audio:false});
+  }catch(e){
+    if(id&&!['front','back'].includes(id)){camSaved.set('');return startCam('')}  // 記住的相機不見了，改用預設相機
+    $('err').textContent='開不了相機：'+e.message+'。請允許瀏覽器使用相機；如果別的 App（如 LINE、Zoom、EOS Webcam Utility 設定畫面）正在用相機，先關掉再重新整理。';
+    await fillCams(id,'');return;
+  }
+  v.srcObject=stream;$('err').textContent='';
+  try{await v.play()}catch(e){}
+  const now=stream.getVideoTracks()[0].getSettings().deviceId||'';
+  await fillCams(id,now);
+  if(id==='back'||id==='front'){$('mirror').checked=id==='front';v.classList.toggle('mirror',id==='front')}
+}
+$('cam').onchange=e=>{camSaved.set(e.target.value);startCam(e.target.value)};
 $('mirror').onchange=e=>v.classList.toggle('mirror',e.target.checked);
 
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -726,7 +733,7 @@ async function upload(){
 $('up').onclick=upload;
 pick(KEEP[0]);
 document.fonts.ready.then(render);
-startCam('',true);fitStage();
+startCam(camSaved.get());fitStage();
 }
 </script>
 </body>
