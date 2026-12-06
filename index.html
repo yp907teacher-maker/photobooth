@@ -506,7 +506,7 @@ function snowflakeAt(x,y,r,a){
 const XDECO=[['tree','gift','candy','ornament'],['bells','stocking','ginger','candy']];
 function xmasDeco(k,x,y,w,h,i,top){
   const n=XDECO[k][i],right=(i+k)%2===0;
-  sticker(n,right?x+w-14:x+14,top?y+16:y+h-16,88,right?.18:-.18);
+  sticker(n,right?x+w-42:x+42,top?y+40:y+h-40,124,right?.15:-.15);
 }
 const stickerCache={};
 function sticker(name,x,y,size,rot,flip){
