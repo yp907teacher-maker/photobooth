@@ -756,6 +756,11 @@ document.addEventListener('keydown',e=>{
 });
 /* ---------- 雲端上傳 + QR ---------- */
 const cfg=()=>{try{return JSON.parse(localStorage.getItem('pbCloud'))||{auto:true}}catch(e){return{auto:true}}};
+/* 桌面捷徑可用 #setup=... 帶入雲端設定（只接受 Google Apps Script 網址），套用後立刻從網址列移除 */
+try{const m=location.hash.match(/^#setup=([A-Za-z0-9_-]+)$/);
+  if(m){const j=JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')))));
+    if(j&&/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(j.url)){localStorage.setItem('pbCloud',JSON.stringify({url:j.url,key:String(j.key||''),auto:true}));$('cloudMsg').textContent='已套用雲端設定 ✓'}
+    history.replaceState(null,'',location.pathname+location.search)}}catch(e){}
 $('cfgBtn').onclick=()=>{const c=cfg();$('cfgUrl').value=c.url||'';$('cfgKey').value=c.key||'';$('cfgAuto').checked=c.auto!==false;$('cfg').showModal()};
 $('cfgCancel').onclick=()=>$('cfg').close();
 $('cfgSave').onclick=()=>{try{localStorage.setItem('pbCloud',JSON.stringify({url:$('cfgUrl').value.trim(),key:$('cfgKey').value.trim(),auto:$('cfgAuto').checked}))}catch(e){}$('cfg').close();$('cloudMsg').textContent='已儲存雲端設定 ✓'};
