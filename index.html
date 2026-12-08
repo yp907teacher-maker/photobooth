@@ -90,6 +90,8 @@ body.shooting{background:var(--deco,none),linear-gradient(160deg,#fdf8f1,#f3e9da
 .wSteps span{display:block;font-size:17px;font-weight:700;color:#3a2a2a}.wSteps small{display:block;font-size:13px;color:#8a7766;margin-top:2px}
 @keyframes stepHi{0%,22%{transform:translateY(-8px) scale(1.04);border-color:#ff8fb1;background:#fff;box-shadow:0 12px 26px rgba(255,111,160,.25)}28%,100%{transform:none;border-color:#eadcc8;background:#fffaf3;box-shadow:none}}
 @media(max-width:860px){.wDeck{display:none}}
+@media(max-width:860px){#tplList{display:grid!important;grid-template-columns:repeat(2,auto);gap:14px!important}.tpl{padding:10px!important;border-radius:18px!important}.tpl canvas{height:auto!important;width:min(38vw,260px)!important}#startScr h2{font-size:26px!important}.startHint{font-size:15px!important}
+  .wSteps li{width:42vw}#welcomeScr{justify-content:safe center}}
 @media(max-height:780px){.wDeck{height:min(56vh,38vw)}.wSteps li{padding:8px 10px}.wSteps i{font-size:28px}.wSteps span{font-size:15px}#welcomeGo{padding:16px 56px}#welcomeScr{gap:10px}}
 @media (prefers-reduced-motion:reduce){#welcomeGo,.wSteps li{animation:none}}
 #startScr,#resScr{position:fixed;inset:0;z-index:50;background:var(--deco,none),linear-gradient(160deg,#fdf8f1,#f3e9da);color:#3a2a2a;display:none;align-items:center;justify-content:center;padding:24px;gap:24px;overflow:auto}
