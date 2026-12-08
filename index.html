@@ -272,7 +272,7 @@ const L={
  }},
  brass:{name:'聖誕樂隊',sub:'管樂＋打擊',n:4,cap:'Merry Christmas',two:true,draw(){
    ctx.fillStyle='#174a37';ctx.fillRect(0,0,W,H);
-   seed=31;for(let i=0;i<90;i++){ctx.globalAlpha=.25+rnd()*.5;starAt(rnd()*W,rnd()*H,3+rnd()*6,'#f6d77a')}ctx.globalAlpha=1;
+   seed=31;for(let i=0;i<90;i++){const a=.25+rnd()*.5,x=rnd()*W,y=rnd()*H,r=3+rnd()*6;if(y>1585)continue;ctx.globalAlpha=a;starAt(x,y,r,'#f6d77a')}ctx.globalAlpha=1;
    const set=[
      [['trumpet',1,1,-.25],['sax',0,1,.15],['trombone',1,0,.2],['tuba',0,1,-.15]],
      [['horn',1,1,0],['clarinet',0,1,-.5],['flute',1,0,-.35],['snare',0,1,.1]]];
@@ -340,8 +340,8 @@ const L={
  xmas:{name:'聖誕節',sub:'限定版',n:4,cap:'Merry Christmas',two:true,draw(){
    ctx.fillStyle='#a8122a';ctx.fillRect(0,0,W,H);
    seed=11;ctx.fillStyle='rgba(255,255,255,.85)';
-   for(let i=0;i<160;i++){const x=rnd()*W,y=rnd()*H,r=2+rnd()*5;ctx.globalAlpha=.3+rnd()*.6;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()}
-   ctx.globalAlpha=1;for(let i=0;i<26;i++)snowflakeAt(rnd()*W,rnd()*H,8+rnd()*12,.35+rnd()*.4);
+   for(let i=0;i<160;i++){const x=rnd()*W,y=rnd()*H,r=2+rnd()*5,a=.3+rnd()*.6;if(y>1585)continue;ctx.globalAlpha=a;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()}
+   ctx.globalAlpha=1;for(let i=0;i<26;i++){const x=rnd()*W,y=rnd()*H,r=8+rnd()*12,a=.35+rnd()*.4;if(y<1570)snowflakeAt(x,y,r,a)}
    for(let k=0;k<2;k++){const ox=k*HALF;
      for(let i=0;i<4;i++){const y=34+i*400;ctx.fillStyle='#fff';ctx.fillRect(ox+38,y-8,524,388);slot(i,ox+46,y,508,372)}
      for(let i=0;i<4;i++)xmasDeco(k,ox+46,34+i*400,508,372,i,i===3);
