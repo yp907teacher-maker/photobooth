@@ -49,6 +49,7 @@ aside>button,.row button{font:inherit;font-weight:700;padding:12px;border-radius
 .hint{font-size:14px;opacity:.7;margin:0}
 #err{color:#ffb3b3;font-size:15px}
 #printArea{display:none}
+#upBadge{position:fixed;left:14px;bottom:12px;z-index:70;background:#000b;color:#fff;font-size:14px;padding:6px 12px;border-radius:999px;display:none;pointer-events:none}
 #qrBox{position:absolute;top:16px;right:16px;background:#fff;color:#222;border-radius:16px;padding:14px;text-align:center;display:none;box-shadow:0 8px 30px #0009;cursor:pointer}
 #qrBox b{display:block;font-size:20px;margin-bottom:8px}#qrBox small{display:block;font-size:13px;color:#888;margin-top:6px}
 #qr img,#qr canvas{display:block;margin:auto}
@@ -89,7 +90,7 @@ body.shooting aside{display:none}body.shooting main{grid-template-columns:1fr}
 @media print{
   @page{size:100mm 148mm;margin:0}
   body{background:#fff;display:block}
-  header,main,#startScr,#resScr,#loginScr{display:none!important}
+  header,main,#startScr,#resScr,#loginScr,#upBadge{display:none!important}
   #printArea{display:block}
   #printArea img{width:100mm;height:148mm;display:block;object-fit:cover}
 }
@@ -107,6 +108,7 @@ body.shooting aside{display:none}body.shooting main{grid-template-columns:1fr}
   <label>文字 <input type="text" id="caption" maxlength="24"></label>
   <label><input type="checkbox" id="bw"> 黑白</label>
   <label><input type="checkbox" id="gifOn" checked> 動態 GIF</label>
+  <label><input type="checkbox" id="vidOn" checked> 花絮影片</label>
 </header>
 <main>
   <div id="stageWrap"><div id="stage">
@@ -147,6 +149,7 @@ body.shooting aside{display:none}body.shooting main{grid-template-columns:1fr}
   <div class="resSide"><h2>完成啦！🎉</h2>
     <div id="resQrWrap"><div id="resQr"></div><div id="resQrMsg">準備中…</div></div>
     <button id="resPrint">🖨️ 列印（P）</button><button id="resAgain">🔄 全部重拍（R）</button><button id="resDone">✅ 完成，換下一組（空白鍵）</button></div></div>
+<div id="upBadge"></div>
 <div id="printArea"><img id="printImg" alt=""></div>
 <script>
 {
@@ -856,20 +859,38 @@ async function makeFrames(progress){
   }finally{shots=realShots;ctx=realCtx}
   framesCache={frames,delays};return framesCache;
 }
-async function makeGif(progress){
-  if(!$('gifOn').checked)return null;
-  if(gifCache)return gifCache;
-  const fr=await makeFrames(progress);if(!fr)return null;
+async function encodeGif(fr){
   gifLib=gifLib||await import('https://cdn.jsdelivr.net/npm/gifenc@1.0.3/+esm');
   const{GIFEncoder,quantize,applyPalette}=gifLib;const gif=GIFEncoder();
   for(let k=0;k<fr.frames.length;k++){
     const d=fr.frames[k].getContext('2d',{willReadFrequently:true}).getImageData(0,0,GIF_W,GIF_H).data;
     const pal=quantize(d,256);gif.writeFrame(applyPalette(d,pal),GIF_W,GIF_H,{palette:pal,delay:fr.delays[k]});
-    if(k%6===0)await wait(0);
+    if(k%4===0)await wait(0);
   }
-  gif.finish();
-  gifCache=new Blob([gif.bytes()],{type:'image/gif'});return gifCache;
+  gif.finish();return new Blob([gif.bytes()],{type:'image/gif'});
 }
+async function makeGif(progress){
+  if(!$('gifOn').checked)return null;
+  if(gifCache)return gifCache;
+  const fr=await makeFrames(progress);if(!fr)return null;
+  gifCache=await encodeGif(fr);return gifCache;
+}
+/* ---------- 花絮影片：只錄每張的倒數到快門，看照片時暫停 ---------- */
+let vrec=null,vchunks=[],lastVideo=null;
+function vidStart(){
+  lastVideo=null;vrec=null;
+  if(!$('vidOn').checked||!stream||typeof MediaRecorder==='undefined')return;
+  const t=['video/mp4;codecs=avc1.42E01F','video/mp4','video/webm;codecs=vp9','video/webm'].find(x=>{try{return MediaRecorder.isTypeSupported(x)}catch(e){return false}});
+  try{vchunks=[];vrec=new MediaRecorder(stream,t?{mimeType:t,videoBitsPerSecond:2500000}:{videoBitsPerSecond:2500000});
+    vrec.ondataavailable=e=>{if(e.data&&e.data.size)vchunks.push(e.data)};vrec.start(1000);vrec.pause()}catch(e){vrec=null}
+}
+function vidResume(){try{if(vrec&&vrec.state==='paused')vrec.resume()}catch(e){}}
+function vidPause(){try{if(vrec&&vrec.state==='recording')vrec.pause()}catch(e){}}
+function vidStop(){return new Promise(res=>{
+  if(!vrec){res(lastVideo);return}const r=vrec;vrec=null;
+  r.onstop=()=>{const type=(r.mimeType||'video/webm').split(';')[0];lastVideo=vchunks.length?new Blob(vchunks,{type}):null;res(lastVideo)};
+  try{r.stop()}catch(e){res(null)}
+})}
 const blobB64=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result.split(',')[1]);f.readAsDataURL(b)});
 $('saveGif').onclick=async()=>{
   if(busy)return;const msg=$('cloudMsg');
@@ -900,10 +921,10 @@ $('revOk').onclick=()=>reviewDone&&reviewDone('ok');
 async function captureOne(i,n,secs){
   for(;;){
     $('shotNo').style.display='block';$('shotNo').textContent=`第 ${i+1} / ${n} 張`;
-    recStart();
+    recStart();vidResume();
     for(let s=secs;s>0;s--){$('count').textContent=s;await wait(1000)}
     $('count').textContent='';const f=grab();
-    const clip=recStop();clip.push(grabSmall(f));clips[i]=clip;
+    const clip=recStop();vidPause();clip.push(grabSmall(f));clips[i]=clip;
     $('flash').style.transition='none';$('flash').style.opacity=1;
     await wait(60);$('flash').style.transition='opacity .5s';$('flash').style.opacity=0;
     shots[i]=f;render();$('shotNo').style.display='none';
@@ -924,7 +945,7 @@ async function retakeOne(i){
   if(cfg().auto)upload();
 }
 async function shoot(){
-  if(busy||!v.videoWidth)return;busy=true;shots=[];clips=[];render();retakeBtns();$('qrBox').style.display='none';$('cloudMsg').textContent='';
+  if(busy||!v.videoWidth)return;busy=true;shots=[];clips=[];vidStart();render();retakeBtns();$('qrBox').style.display='none';$('cloudMsg').textContent='';
   $('go').style.display='none';
   const n=L[cur].n,first=+$('secs').value;
   for(let i=0;i<n;i++)await captureOne(i,n,i?3:first);
@@ -971,26 +992,60 @@ $('cfgBtn').onclick=()=>{const c=cfg();$('cfgUrl').value=c.url||'';$('cfgKey').v
 $('cfgCancel').onclick=()=>$('cfg').close();
 $('cfgSave').onclick=()=>{try{localStorage.setItem('pbCloud',JSON.stringify({url:$('cfgUrl').value.trim(),key:$('cfgKey').value.trim(),auto:$('cfgAuto').checked}))}catch(e){}$('cfg').close();$('cloudMsg').textContent='已儲存雲端設定 ✓'};
 $('qrBox').onclick=()=>$('qrBox').style.display='none';
+/* 先在雲端開資料夾、馬上顯示 QR Code，再把照片、GIF、影片排隊在背景上傳 */
+let upChain=Promise.resolve(),upPending=0,curJob=0;
+function upStatus(){const el=$('upBadge');el.textContent=upPending?`☁️ 背景上傳中…（剩 ${upPending} 個檔案）`:'';el.style.display=upPending?'block':'none'}
+addEventListener('beforeunload',e=>{if(upPending){e.preventDefault();e.returnValue=''}});
+async function post(c,body){
+  const r=await fetch(c.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({key:c.key||''},body))});
+  return r.json();
+}
+function showQR(url){
+  if(typeof QRCode==='undefined')throw new Error('QR Code 元件沒載入，請確認電腦有連網');
+  $('resQr').innerHTML='';new QRCode($('resQr'),{text:url,width:260,height:260,correctLevel:QRCode.CorrectLevel.M});
+  $('qr').innerHTML='';new QRCode($('qr'),{text:url,width:240,height:240,correctLevel:QRCode.CorrectLevel.M});
+  if(!$('resScr').classList.contains('show'))$('qrBox').style.display='block';
+}
 async function upload(){
-  const c=cfg(),msg=$('cloudMsg'),say=t=>{msg.textContent=t;$('resQrMsg').textContent=t};
+  const c=cfg(),job=++curJob;
+  const say=t=>{$('cloudMsg').textContent=t;if(curJob===job)$('resQrMsg').textContent=t};
   if(!shots.filter(Boolean).length)return;
   if(!c.url){say('還沒設定雲端：管理模式 →「☁️ 雲端設定」貼上 Apps Script 網址。');return}
-  say('上傳到雲端中…');
-  try{
-    const d=new Date(),stamp=dateStr('')+'-'+String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0')+String(d.getSeconds()).padStart(2,'0');
-    const jpg=cv.toDataURL('image/jpeg',.9).split(',')[1],files=[{name:'拍貼-'+stamp+'.jpg',mime:'image/jpeg',data:jpg}];
-    let g=null;try{g=await makeGif(p=>say(`製作動態 GIF 中… ${p}%`))}catch(e){}
-    if(g)files.push({name:'拍貼-'+stamp+'.gif',mime:'image/gif',data:await blobB64(g)});
-    say('上傳到雲端中…');
-    const r=await fetch(c.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
-      body:JSON.stringify({key:c.key||'',name:'拍貼-'+stamp+'.jpg',image:jpg,folder:'拍貼-'+stamp,files})});
-    const j=await r.json();if(!j.ok)throw new Error(j.error||'伺服器沒有回應');
-    if(typeof QRCode==='undefined')throw new Error('QR Code 元件沒載入，請確認電腦有連網');
-    $('qr').innerHTML='';new QRCode($('qr'),{text:j.url,width:240,height:240,correctLevel:QRCode.CorrectLevel.M});
-    $('resQr').innerHTML='';new QRCode($('resQr'),{text:j.url,width:260,height:260,correctLevel:QRCode.CorrectLevel.M});
-    if(!$('resScr').classList.contains('show'))$('qrBox').style.display='block';
-    msg.textContent='上傳完成 ✓ 掃描 QR Code 下載';$('resQrMsg').textContent='📲 掃描 QR Code 下載照片和動態 GIF';
-  }catch(e){say('上傳失敗：'+e.message+'（檢查網路、Apps Script 網址和密碼）')}
+  const d=new Date(),stamp=dateStr('')+'-'+String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0')+String(d.getSeconds()).padStart(2,'0');
+  const jpg=cv.toDataURL('image/jpeg',.9).split(',')[1];
+  let fr=null;try{fr=await makeFrames()}catch(e){}
+  const wantGif=$('gifOn').checked&&fr,vid=lastVideo;
+  say('建立雲端資料夾…');
+  let dir;
+  try{dir=await post(c,{action:'mkdir',folder:'拍貼-'+stamp})}catch(e){say('上傳失敗：'+e.message+'（檢查網路）');return}
+  if(!dir||!dir.ok||!dir.id){
+    if(dir&&dir.error==='密碼不對'){say('上傳失敗：密碼不對');return}
+    // 舊版雲端程式：照片＋GIF 一次送出（沒有影片）
+    try{
+      const files=[{name:'拍貼-'+stamp+'.jpg',mime:'image/jpeg',data:jpg}];
+      if(wantGif){say('製作動態 GIF 中…');files.push({name:'拍貼-'+stamp+'.gif',mime:'image/gif',data:await blobB64(await encodeGif(fr))})}
+      say('上傳到雲端中…');
+      const j=await post(c,{name:'拍貼-'+stamp+'.jpg',image:jpg,folder:'拍貼-'+stamp,files});
+      if(!j.ok)throw new Error(j.error||'伺服器沒有回應');
+      showQR(j.url);say('📲 掃描 QR Code 下載（雲端程式是舊版，所以沒有影片）');
+    }catch(e){say('上傳失敗：'+e.message)}
+    return;
+  }
+  try{showQR(dir.url)}catch(e){say(e.message);return}
+  say('📲 掃描 QR Code！照片、動畫、影片會陸續出現在資料夾裡');
+  const put=(name,mime,getData)=>{
+    upPending++;upStatus();
+    upChain=upChain.then(async()=>{
+      try{const data=await getData();if(!data)return;
+        const j=await post(c,{action:'put',folderId:dir.id,name,mime,data});if(!j.ok)throw new Error(j.error||'失敗')}
+      catch(e){$('cloudMsg').textContent=name+' 上傳失敗：'+e.message}
+      finally{upPending--;upStatus()}
+    });
+  };
+  put(`拍貼-${stamp}.jpg`,'image/jpeg',async()=>jpg);
+  if(wantGif)put(`動態-${stamp}.gif`,'image/gif',async()=>blobB64(await encodeGif(fr)));
+  if(vid)put(`花絮-${stamp}.${vid.type.includes('mp4')?'mp4':'webm'}`,vid.type,async()=>blobB64(vid));
+  upChain.then(()=>{if(curJob===job&&$('resScr').classList.contains('show'))$('resQrMsg').textContent='✅ 全部上傳完成，掃描 QR Code 下載'});
 }
 $('up').onclick=upload;
 pick(KEEP[0]);
@@ -1026,6 +1081,7 @@ function playFrames(fr){
 }
 async function showResult(){
   document.body.classList.remove('shooting');fitStage();
+  try{await vidStop()}catch(e){}
   $('resQr').innerHTML='';$('resQrMsg').textContent='製作動畫中…';
   $('resAnim').getContext('2d').drawImage(cv,0,0,600,888);
   $('resScr').classList.add('show');
