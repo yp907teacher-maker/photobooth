@@ -287,7 +287,7 @@ const L={
    }
    cutLine('#fff4');
  }},
- twjp:{name:'台日和風',sub:'台灣×日本',n:4,cap:'台灣 × 日本 いい日',two:true,draw(){
+ twjp:{name:'台日和風',sub:'台灣×日本',n:4,cap:'台灣 × 日本東稜',two:true,draw(){
    seigaiha(44,'#1f3b73','rgba(255,255,255,.25)');
    seed=71;for(let i=0;i<16;i++)peony(rnd()*W,rnd()*H,28+rnd()*26,rnd()*6);
    for(let i=0;i<40;i++)petal(rnd()*W,rnd()*H,8+rnd()*10,rnd()*6);
@@ -299,6 +299,17 @@ const L={
      text(dateStr(),ox+300,1722,'24px '+TC,'#c8102e');
    }
    cutLine('#fff6');
+ }},
+ sakutung:{name:'櫻花油桐',sub:'台日友好',n:4,cap:'台日友好',two:true,draw(){
+   washi();
+   for(let k=0;k<2;k++){const ox=k*HALF;
+     cells(ox).forEach(c=>{ctx.save();ctx.shadowColor='rgba(120,80,40,.22)';ctx.shadowBlur=14;ctx.shadowOffsetY=4;rrect(c.x-10,c.y-10,c.w+20,c.h+20,26);ctx.fillStyle='#fff';ctx.fill();ctx.restore();framed(c.i,'round',c.x,c.y,c.w,c.h,0)});
+     cells(ox).forEach(c=>decoSet(SAKUTUNGDECO,k,c.x,c.y,c.w,c.h,c.i));
+     blossomBranch(ox+30,1640,false,'sakura');blossomBranch(ox+570,1640,true,'tung');
+     text($('caption').value,ox+300,1684,fitFont($('caption').value,300,60,s=>`700 ${s}px "Zen Maru Gothic", ${TC}`),'#b8476a');
+     text(dateStr(),ox+300,1730,'24px '+TC,'#7a5236');
+   }
+   cutLine('rgba(122,82,54,.35)');
  }},
  kaki:{name:'台日棒球',sub:'台灣特色',n:4,cap:'台日一起 PLAY BALL!',two:true,draw(){
    ballField();
@@ -742,7 +753,47 @@ function ballField(){
   for(const ox of[0,HALF]){ctx.beginPath();ctx.moveTo(ox+300,H-40);ctx.lineTo(ox-60,H-400);ctx.moveTo(ox+300,H-40);ctx.lineTo(ox+660,H-400);ctx.stroke()}
   ctx.restore();
 }
-const BRASSDECO=[['snowman','trumpet','tree','sax'],['horn','snowman','bells','gift']];
+const BRASSDECO=[['snowman','trumpet','tree','trombone'],['clarinet','snowman','bells','gift']];
+/* ---------- 長號（重畫）、油桐花（原創插圖） ---------- */
+INST.trombone=function(g){
+  // 伸縮管：兩條細長平行管，右端 U 形彎，比喇叭口更往前
+  tubeS(g,()=>{g.moveTo(-58,12);g.lineTo(88,12);g.arc(88,22,10,-Math.PI/2,Math.PI/2);g.lineTo(-58,32)},6,GD,OL);
+  // 喇叭管（上方）＋左後方 U 形彎管接到伸縮管
+  tubeS(g,()=>{g.moveTo(20,-26);g.lineTo(-62,-26);g.arc(-62,-7,19,-Math.PI/2,Math.PI/2,true);g.lineTo(-58,12)},7,GD,OL);
+  // 喇叭口朝右
+  g.beginPath();g.moveTo(14,-31);g.bezierCurveTo(38,-31,52,-36,64,-58);g.lineTo(64,6);g.bezierCurveTo(52,-16,38,-21,14,-21);g.closePath();pth(g,GD,OL);
+  g.beginPath();g.ellipse(64,-26,7,32,0,0,7);pth(g,GL,OL);g.beginPath();g.ellipse(64,-26,3.5,24,0,0,7);pth(g,'#e8c46a');
+  // 支架：喇叭管與伸縮管之間、伸縮管握把
+  g.beginPath();g.rect(-30,-26,5,40);pth(g,GD,OL,2);
+  g.beginPath();g.rect(66,12,5,20);pth(g,GL,OL,2);
+  // 吹嘴：從下方伸縮管後端伸出
+  g.beginPath();g.moveTo(-58,29);g.lineTo(-84,27);g.lineTo(-92,23);g.lineTo(-92,41);g.lineTo(-84,37);g.lineTo(-58,35);g.closePath();pth(g,GL,OL,2.5);
+};
+INST.tung=function(g){
+  for(const[a,c]of[[-2.4,'#5aa04a'],[-.75,'#4c9440']]){g.save();g.rotate(a);g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(34,-22,0,-96);g.quadraticCurveTo(-34,-22,0,0);g.closePath();pth(g,c,'#2f6a2a',2);g.restore()}
+  for(let i=0;i<5;i++){g.save();g.rotate(i*Math.PI*2/5);
+    g.beginPath();g.moveTo(0,0);g.bezierCurveTo(-34,-18,-38,-62,0,-70);g.bezierCurveTo(38,-62,34,-18,0,0);g.closePath();pth(g,'#fffdf8','#cbbfae',2.5);
+    if(i===0||i===1||i===4){g.lineWidth=2.5;g.strokeStyle='#e0506a';g.lineCap='round';for(const t of[-.18,0,.18]){g.beginPath();g.moveTo(0,-10);g.lineTo(Math.sin(t)*30,-10-Math.cos(t)*28);g.stroke()}}
+    g.restore()}
+  g.beginPath();g.arc(0,0,12,0,7);pth(g,'#f6d04d','#c99a1a',2);
+  for(let i=0;i<8;i++){const a=i*Math.PI/4;g.beginPath();g.arc(Math.cos(a)*16,Math.sin(a)*16,3,0,7);pth(g,'#e8a92a')}
+};
+function iconAt(name,x,y,size,rot){ctx.save();ctx.translate(x,y);ctx.rotate(rot||0);const k=size/200;ctx.scale(k,k);INST[name](ctx);ctx.restore()}
+function washi(){
+  ctx.fillStyle='#fbf3e6';ctx.fillRect(0,0,W,H);
+  seed=81;ctx.strokeStyle='rgba(170,140,100,.18)';ctx.lineWidth=1.5;
+  for(let i=0;i<260;i++){const x=rnd()*W,y=rnd()*H,l=6+rnd()*18,a=rnd()*Math.PI;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);ctx.stroke()}
+  for(let i=0;i<70;i++){const x=rnd()*W,y=rnd()*H;if(y>1585)continue;if(rnd()<.55)petal(x,y,8+rnd()*8,rnd()*6);else{ctx.save();ctx.translate(x,y);ctx.rotate(rnd()*6);ctx.fillStyle='rgba(255,255,255,.95)';ctx.strokeStyle='rgba(200,185,165,.8)';ctx.lineWidth=1.2;ctx.beginPath();ctx.ellipse(0,0,7,11,0,0,7);ctx.fill();ctx.stroke();ctx.restore()}}
+}
+function blossomBranch(x,y,flip,kind){
+  ctx.save();ctx.translate(x,y);if(flip)ctx.scale(-1,1);
+  ctx.strokeStyle='#7a5236';ctx.lineCap='round';ctx.lineWidth=7;
+  ctx.beginPath();ctx.moveTo(0,40);ctx.quadraticCurveTo(30,0,90,-14);ctx.stroke();
+  ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(40,10);ctx.quadraticCurveTo(52,-24,48,-46);ctx.stroke();
+  for(const[fx,fy,s]of[[90,-14,58],[48,-46,46],[22,18,40]])iconAt(kind,fx,fy,s,fx*.03);
+  ctx.restore();
+}
+const SAKUTUNGDECO=[['sakura','bubbletea','torii','taipei101'],['tung','dango','lantern','fuji']];
 const stickerCache={};
 function sticker(name,x,y,size,rot,flip){
   let c=stickerCache[name];
@@ -771,7 +822,7 @@ function holly(x,y){
 
 /* ---------- 版型選單 ---------- */
 // 目前只開放的版型（想加回其他版型，把名稱加進這個清單：strip grid film bear cloud heart note brass xmas）
-const KEEP=['xmas','brass','twjp','kaki'];
+const KEEP=['xmas','brass','twjp','sakutung'];
 for(const k of Object.keys(L))if(!KEEP.includes(k))delete L[k];
 if(KEEP.length<2)$('layouts').style.display='none';
 if(!KEEP.some(k=>['strip','grid'].includes(k)))$('frame').closest('label').style.display='none';
