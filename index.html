@@ -60,32 +60,32 @@ dialog label{display:block;margin:12px 0 4px}dialog input{width:100%}
 dialog p{font-size:14px;opacity:.8}
 dialog .row{margin-top:16px}#cfgSave{background:var(--pink);color:#1b1420}#cfgCancel{background:#fff2;color:#fff}
 @media(max-width:860px){main{grid-template-columns:1fr}}
-#loginScr{position:fixed;inset:0;z-index:60;background:radial-gradient(circle at 50% 30%,#4a1c2c,#140c14 75%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px}
+#loginScr{position:fixed;inset:0;z-index:60;background:var(--deco,none),linear-gradient(160deg,#fdf8f1,#f3e9da);color:#3a2a2a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px}
 #loginScr.hide{display:none}
 #loginScr h2{font-size:clamp(28px,4vw,44px);margin:0}
 #loginScr form{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
-#loginCode{font:inherit;font-size:22px;padding:12px 16px;border-radius:12px;border:2px solid #fff4;background:#fff1;color:#fff;width:min(280px,80vw);text-align:center;letter-spacing:.1em}
+#loginCode{font:inherit;font-size:22px;padding:12px 16px;border-radius:12px;border:2px solid #d9c8b4;background:#fff;color:#3a2a2a;width:min(280px,80vw);text-align:center;letter-spacing:.1em}
 #loginGo{font:inherit;font-size:20px;font-weight:800;padding:12px 26px;border-radius:12px;border:0;background:var(--pink);color:#1b1420;cursor:pointer}
-#loginErr{color:#ffb3b3;min-height:1.5em;margin:0}
+#loginErr{color:#c8102e;min-height:1.5em;margin:0}
 body.shooting aside{display:none}body.shooting main{grid-template-columns:1fr}
-#startScr,#resScr{position:fixed;inset:0;z-index:50;background:radial-gradient(circle at 50% 30%,#4a1c2c,#140c14 75%);display:none;align-items:center;justify-content:center;padding:24px;gap:24px;overflow:auto}
+#startScr,#resScr{position:fixed;inset:0;z-index:50;background:var(--deco,none),linear-gradient(160deg,#fdf8f1,#f3e9da);color:#3a2a2a;display:none;align-items:center;justify-content:center;padding:24px;gap:24px;overflow:auto}
 #startScr{flex-direction:column}#startScr.show,#resScr.show{display:flex}
 #startScr h2,#resScr h2{font-size:clamp(28px,4vw,48px);margin:0;text-align:center}
 #tplList{display:flex;gap:28px;flex-wrap:wrap;justify-content:center}
-.tpl{background:#fff1;border:4px solid transparent;border-radius:22px;padding:14px;cursor:pointer;color:#fff;font:inherit;text-align:center;transition:transform .15s}
+.tpl{background:#fff;border:4px solid transparent;border-radius:22px;padding:14px;cursor:pointer;color:#3a2a2a;box-shadow:0 12px 32px rgba(90,60,30,.14);font:inherit;text-align:center;transition:transform .15s}
 .tpl:hover,.tpl:focus-visible{border-color:var(--pink);transform:translateY(-4px)}
 .tpl canvas{height:min(58vh,560px,calc((100vw - 380px) / 4 * 1.48));width:auto;display:block;border-radius:10px}
 #startScr{justify-content:safe center}#tplList{gap:clamp(12px,2vw,28px)}
-.tpl b{display:block;font-size:24px;margin-top:10px}.tpl small{opacity:.7;font-size:15px}
-.startHint{font-size:18px;opacity:.75;margin:0}
-#adminBtn{position:absolute;right:16px;bottom:14px;font:inherit;font-size:13px;background:none;border:0;color:#fff7;cursor:pointer}
-#resAnim{height:min(86vh,820px);width:auto;border-radius:10px;box-shadow:0 10px 40px #000a;background:#fff1}
+.tpl b{display:block;font-size:24px;margin-top:10px}.tpl small{color:#8a7766;font-size:15px}
+.startHint{font-size:18px;color:#8a7766;margin:0}
+#adminBtn{position:absolute;right:16px;bottom:14px;font:inherit;font-size:13px;background:none;border:0;color:#0006;cursor:pointer}
+#resAnim{height:min(86vh,820px);width:auto;border-radius:10px;box-shadow:0 14px 40px rgba(90,60,30,.25);background:#fff}
 .resSide{display:flex;flex-direction:column;gap:14px;align-items:stretch;width:min(360px,90vw)}
-#resQrWrap{background:#fff;color:#222;border-radius:18px;padding:18px;text-align:center}
+#resQrWrap{background:#fff;color:#222;border-radius:18px;padding:18px;text-align:center;box-shadow:0 10px 28px rgba(90,60,30,.14)}
 #resQr{display:flex;justify-content:center;min-height:0}#resQr:empty{display:none}
 #resQrMsg{font-size:16px;margin-top:8px;color:#555}
 .resSide button{font:inherit;font-size:20px;font-weight:800;padding:16px;border-radius:14px;border:0;cursor:pointer}
-#resPrint{background:var(--mint);color:#102}#resAgain{background:#fff2;color:#fff}#resDone{background:var(--pink);color:#1b1420}
+#resPrint{background:var(--mint);color:#102}#resAgain{background:#fff;color:#3a2a2a;box-shadow:inset 0 0 0 2px #e6d8c6}#resDone{background:var(--pink);color:#1b1420}
 @media(max-width:860px){#resScr{flex-direction:column}#resAnim{height:60vh}}
 @media print{
   @page{size:100mm 148mm;margin:0}
@@ -1107,6 +1107,16 @@ async function upload(){
 }
 $('up').onclick=upload;
 pick(KEEP[0]);
+/* 開始／成果／登入畫面的背景小點綴（淡淡的星星、雪花、櫻花瓣、油桐花） */
+{const pc=document.createElement('canvas');pc.width=pc.height=420;const g=pc.getContext('2d');
+  let sd=9;const r=()=>(sd=sd*16807%2147483647)/2147483647;
+  for(let i=0;i<22;i++){const x=r()*420,y=r()*420,t=i%4,sz=6+r()*7,a=r()*6;g.save();g.translate(x,y);g.rotate(a);g.globalAlpha=.55;
+    if(t===0){g.fillStyle='#e9c46a';g.beginPath();for(let j=0;j<10;j++){const an=-Math.PI/2+j*Math.PI/5,rr=j%2?sz*.45:sz;g.lineTo(Math.cos(an)*rr,Math.sin(an)*rr)}g.fill()}
+    else if(t===1){g.strokeStyle='#9cc3e0';g.lineWidth=1.6;g.lineCap='round';for(let j=0;j<6;j++){g.rotate(Math.PI/3);g.beginPath();g.moveTo(0,0);g.lineTo(0,-sz);g.stroke()}}
+    else if(t===2){g.fillStyle='#f4a9bf';g.beginPath();g.moveTo(0,0);g.bezierCurveTo(-sz,-sz*.6,-sz*.6,-sz*1.8,0,-sz*1.6);g.bezierCurveTo(sz*.6,-sz*1.8,sz,-sz*.6,0,0);g.fill()}
+    else{g.fillStyle='#fff';g.strokeStyle='#d8c9b6';g.lineWidth=1;for(let j=0;j<5;j++){g.rotate(Math.PI*2/5);g.beginPath();g.ellipse(0,-sz*.6,sz*.38,sz*.6,0,0,7);g.fill();g.stroke()}g.fillStyle='#f0c24b';g.beginPath();g.arc(0,0,sz*.22,0,7);g.fill()}
+    g.restore()}
+  document.documentElement.style.setProperty('--deco',`url(${pc.toDataURL()})`);}
 /* ---------- 開始畫面（選樣式）與成果畫面 ---------- */
 function thumb(k){
   const c=document.createElement('canvas');c.width=420;c.height=Math.round(420*H/W);
