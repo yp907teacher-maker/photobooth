@@ -67,7 +67,14 @@ dialog .row{margin-top:16px}#cfgSave{background:var(--pink);color:#1b1420}#cfgCa
 #loginCode{font:inherit;font-size:22px;padding:12px 16px;border-radius:12px;border:2px solid #d9c8b4;background:#fff;color:#3a2a2a;width:min(280px,80vw);text-align:center;letter-spacing:.1em}
 #loginGo{font:inherit;font-size:20px;font-weight:800;padding:12px 26px;border-radius:12px;border:0;background:var(--pink);color:#1b1420;cursor:pointer}
 #loginErr{color:#c8102e;min-height:1.5em;margin:0}
-body.shooting aside{display:none}body.shooting main{grid-template-columns:1fr}
+body.shooting aside,body.shooting header{display:none}body.shooting main{grid-template-columns:1fr}
+body.shooting{background:var(--deco,none),linear-gradient(160deg,#fdf8f1,#f3e9da)}body.shooting #stage{box-shadow:0 14px 40px rgba(90,60,30,.25)}
+#welcomeScr{position:fixed;inset:0;z-index:55;background:var(--deco,none),linear-gradient(160deg,#fdf8f1,#f3e9da);color:#3a2a2a;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;cursor:pointer}
+#welcomeScr.show{display:flex}
+#welcomeScr h1{font-size:clamp(48px,8vw,96px);margin:0;line-height:1.05}
+#welcomeScr p{font-size:clamp(20px,2.6vw,30px);margin:0;color:#8a7766}
+#welcomeGo{margin-top:18px;font:inherit;font-size:clamp(28px,3.4vw,40px);font-weight:900;padding:22px 72px;border-radius:999px;border:0;background:var(--pink);color:#1b1420;cursor:pointer;box-shadow:0 12px 30px rgba(255,111,160,.35);animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.05)}}
 #startScr,#resScr{position:fixed;inset:0;z-index:50;background:var(--deco,none),linear-gradient(160deg,#fdf8f1,#f3e9da);color:#3a2a2a;display:none;align-items:center;justify-content:center;padding:24px;gap:24px;overflow:auto}
 #startScr{flex-direction:column}#startScr.show,#resScr.show{display:flex}
 #startScr h2,#resScr h2{font-size:clamp(28px,4vw,48px);margin:0;text-align:center}
@@ -90,7 +97,7 @@ body.shooting aside{display:none}body.shooting main{grid-template-columns:1fr}
 @media print{
   @page{size:100mm 148mm;margin:0}
   body{background:#fff;display:block}
-  header,main,#startScr,#resScr,#loginScr,#upBadge{display:none!important}
+  header,main,#startScr,#resScr,#loginScr,#upBadge,#welcomeScr{display:none!important}
   #printArea{display:block}
   #printArea img{width:100mm;height:148mm;display:block;object-fit:cover}
 }
@@ -143,6 +150,7 @@ body.shooting aside{display:none}body.shooting main{grid-template-columns:1fr}
 <div id="loginScr"><h2>🔒 請輸入登入碼</h2>
   <form id="loginForm" autocomplete="off"><input id="loginCode" type="password" inputmode="text" placeholder="登入碼" aria-label="登入碼" autofocus><button id="loginGo" type="submit">進入</button></form>
   <p id="loginErr"></p></div>
+<div id="welcomeScr"><h1>📸 拍貼機</h1><p>永平 × 東稜</p><button id="welcomeGo">開始</button><p style="font-size:16px">按一下或按空白鍵</p></div>
 <div id="startScr"><h2>選一個拍貼樣式 📸</h2><div id="tplList"></div>
   <p class="startHint">點一下樣式就開始拍照</p><button id="adminBtn">⚙️ 管理模式</button></div>
 <div id="resScr"><canvas id="resAnim" width="600" height="888"></canvas>
@@ -1024,6 +1032,10 @@ document.addEventListener('keydown',e=>{
     else if(e.key==='r'||e.key==='R'||e.code==='Backspace'){e.preventDefault();reviewDone('retake')}
     return;
   }
+  if($('welcomeScr').classList.contains('show')){
+    if(e.code==='Space'||e.code==='Enter'){e.preventDefault();$('welcomeScr').click()}
+    return;
+  }
   if($('startScr').classList.contains('show')){
     const ks=KEEP.filter(k=>L[k]),d=parseInt(e.key,10);
     if(d>=1&&d<=ks.length){e.preventDefault();startWith(ks[d-1])}
@@ -1134,7 +1146,7 @@ function buildTpls(){
     b.onclick=()=>startWith(k);box.appendChild(b)});
 }
 function showStart(){
-  clearTimeout(animTimer);guest=true;$('resScr').classList.remove('show');document.body.classList.remove('shooting');
+  clearTimeout(animTimer);guest=true;$('welcomeScr').classList.remove('show');$('resScr').classList.remove('show');document.body.classList.remove('shooting');
   buildTpls();$('startScr').classList.add('show');
 }
 function startWith(k){
@@ -1159,11 +1171,13 @@ async function showResult(){
   if(c.url&&c.auto!==false)upload();
   else $('resQrMsg').textContent=c.url?'按「管理模式 → ☁️ 上傳並顯示 QR Code」上傳':'（尚未設定雲端，所以沒有 QR Code）';
 }
-function finishResult(){clearTimeout(animTimer);$('resScr').classList.remove('show');showStart()}
+function showWelcome(){clearTimeout(animTimer);guest=true;$('resScr').classList.remove('show');$('startScr').classList.remove('show');document.body.classList.remove('shooting');$('welcomeScr').classList.add('show')}
+$('welcomeScr').onclick=()=>{$('welcomeScr').classList.remove('show');showStart()};
+function finishResult(){clearTimeout(animTimer);$('resScr').classList.remove('show');showWelcome()}
 function reshoot(){clearTimeout(animTimer);$('resScr').classList.remove('show');document.body.classList.add('shooting');fitStage();requestAnimationFrame(()=>{fitStage();shoot()})}
 $('resPrint').onclick=doPrint;$('resAgain').onclick=reshoot;$('resDone').onclick=finishResult;
-$('adminBtn').onclick=()=>{guest=false;$('startScr').classList.remove('show')};
-$('guestBtn').onclick=()=>{if(!busy)showStart()};
+$('adminBtn').onclick=()=>{guest=false;$('startScr').classList.remove('show');$('welcomeScr').classList.remove('show')};
+$('guestBtn').onclick=()=>{if(!busy)showWelcome()};
 document.fonts.ready.then(render);
 startCam(camSaved.get());fitStage();
 /* ---------- 登入碼：雲端網址與密碼用登入碼加密，輸入正確才解開 ---------- */
@@ -1175,7 +1189,7 @@ async function unlock(code){
   const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(CLOUD_ENC.i)},key,b64(CLOUD_ENC.c));
   return JSON.parse(new TextDecoder().decode(plain));
 }
-function enterApp(){$('loginScr').classList.add('hide');document.fonts.ready.then(showStart)}
+function enterApp(){$('loginScr').classList.add('hide');document.fonts.ready.then(showWelcome)}
 $('loginForm').onsubmit=async e=>{
   e.preventDefault();const code=$('loginCode').value.trim();if(!code)return;
   $('loginErr').textContent='確認中…';
