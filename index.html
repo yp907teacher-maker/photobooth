@@ -58,6 +58,13 @@ dialog label{display:block;margin:12px 0 4px}dialog input{width:100%}
 dialog p{font-size:14px;opacity:.8}
 dialog .row{margin-top:16px}#cfgSave{background:var(--pink);color:#1b1420}#cfgCancel{background:#fff2;color:#fff}
 @media(max-width:860px){main{grid-template-columns:1fr}}
+#loginScr{position:fixed;inset:0;z-index:60;background:radial-gradient(circle at 50% 30%,#4a1c2c,#140c14 75%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px}
+#loginScr.hide{display:none}
+#loginScr h2{font-size:clamp(28px,4vw,44px);margin:0}
+#loginScr form{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+#loginCode{font:inherit;font-size:22px;padding:12px 16px;border-radius:12px;border:2px solid #fff4;background:#fff1;color:#fff;width:min(280px,80vw);text-align:center;letter-spacing:.1em}
+#loginGo{font:inherit;font-size:20px;font-weight:800;padding:12px 26px;border-radius:12px;border:0;background:var(--pink);color:#1b1420;cursor:pointer}
+#loginErr{color:#ffb3b3;min-height:1.5em;margin:0}
 body.shooting aside{display:none}body.shooting main{grid-template-columns:1fr}
 #startScr,#resScr{position:fixed;inset:0;z-index:50;background:radial-gradient(circle at 50% 30%,#4a1c2c,#140c14 75%);display:none;align-items:center;justify-content:center;padding:24px;gap:24px;overflow:auto}
 #startScr{flex-direction:column}#startScr.show,#resScr.show{display:flex}
@@ -80,7 +87,7 @@ body.shooting aside{display:none}body.shooting main{grid-template-columns:1fr}
 @media print{
   @page{size:100mm 148mm;margin:0}
   body{background:#fff;display:block}
-  header,main,#startScr,#resScr{display:none!important}
+  header,main,#startScr,#resScr,#loginScr{display:none!important}
   #printArea{display:block}
   #printArea img{width:100mm;height:148mm;display:block;object-fit:cover}
 }
@@ -129,6 +136,9 @@ body.shooting aside{display:none}body.shooting main{grid-template-columns:1fr}
   <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="cfgAuto" checked style="width:auto"> 拍完自動上傳</label>
   <div class="row"><button id="cfgCancel">取消</button><button id="cfgSave">儲存</button></div>
 </dialog>
+<div id="loginScr"><h2>🔒 請輸入登入碼</h2>
+  <form id="loginForm" autocomplete="off"><input id="loginCode" type="password" inputmode="text" placeholder="登入碼" aria-label="登入碼" autofocus><button id="loginGo" type="submit">進入</button></form>
+  <p id="loginErr"></p></div>
 <div id="startScr"><h2>選一個拍貼樣式 📸</h2><div id="tplList"></div>
   <p class="startHint">點一下樣式就開始拍照</p><button id="adminBtn">⚙️ 管理模式</button></div>
 <div id="resScr"><canvas id="resAnim" width="600" height="888"></canvas>
@@ -733,7 +743,7 @@ $('save').onclick=()=>{const a=document.createElement('a');a.href=cv.toDataURL('
 $('again').onclick=$('go').onclick=shoot;
 ['frame','caption','bw'].forEach(id=>$(id).oninput=render);
 document.addEventListener('keydown',e=>{
-  if(e.target.tagName==='INPUT'&&e.target.type==='text')return;
+  if(e.target.tagName==='INPUT'||!$('loginScr').classList.contains('hide'))return;
   if(reviewDone){
     if(e.code==='Space'||e.code==='Enter'){e.preventDefault();reviewDone('ok')}
     else if(e.key==='r'||e.key==='R'||e.code==='Backspace'){e.preventDefault();reviewDone('retake')}
@@ -835,7 +845,28 @@ $('resPrint').onclick=doPrint;$('resAgain').onclick=reshoot;$('resDone').onclick
 $('adminBtn').onclick=()=>{guest=false;$('startScr').classList.remove('show')};
 $('guestBtn').onclick=()=>{if(!busy)showStart()};
 document.fonts.ready.then(render);
-startCam(camSaved.get());fitStage();document.fonts.ready.then(showStart);
+startCam(camSaved.get());fitStage();
+/* ---------- 登入碼：雲端網址與密碼用登入碼加密，輸入正確才解開 ---------- */
+const CLOUD_ENC={"s":"TuYhUCpxrmhDhGvcNoWlpw==","i":"4rHf5pslqh90ANyx","c":"VBjfHuP5Cfz2D5UnLtizun29NyTKT717p15htuVbEsEFV7SaMLJIvYMIk2dAB4dV4t2JU9Xzk7s8sDYXvLXcSmyTRIE3ol9fwcUaGa/p+ET+g1sND6yb5Fp1HN8lt5zNDjVYvfFMG+oIhPALPxz8nikX/8Bkhpbk8nurF3yooCHLSipxexEzzq0qmZgM3WIUSBDMqgQIxj0hqie00g=="};
+const b64=t=>Uint8Array.from(atob(t),ch=>ch.charCodeAt(0));
+async function unlock(code){
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(code),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(CLOUD_ENC.s),iterations:150000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+  const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(CLOUD_ENC.i)},key,b64(CLOUD_ENC.c));
+  return JSON.parse(new TextDecoder().decode(plain));
+}
+function enterApp(){$('loginScr').classList.add('hide');document.fonts.ready.then(showStart)}
+$('loginForm').onsubmit=async e=>{
+  e.preventDefault();const code=$('loginCode').value.trim();if(!code)return;
+  $('loginErr').textContent='確認中…';
+  try{const c=await unlock(code);const old=cfg();
+    try{localStorage.setItem('pbCloud',JSON.stringify({url:c.url,key:c.key,auto:old.auto!==false}))}catch(x){}
+    try{sessionStorage.setItem('pbIn','1')}catch(x){}
+    $('loginErr').textContent='';$('loginCode').value='';enterApp();
+  }catch(x){$('loginErr').textContent='登入碼不對，請再試一次';$('loginCode').select()}
+};
+let inNow=false;try{inNow=sessionStorage.getItem('pbIn')==='1'}catch(x){}
+if(inNow)enterApp();else setTimeout(()=>$('loginCode').focus(),100);
 }
 </script>
 </body>
