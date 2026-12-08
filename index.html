@@ -284,15 +284,15 @@ const L={
    }
    cutLine('#fff4');
  }},
- kaki:{name:'台日棒球',sub:'柿染×台灣',n:4,cap:'台日一起 PLAY BALL!',two:true,draw(){
-   kakiCloth();
+ kaki:{name:'台日棒球',sub:'台灣特色',n:4,cap:'台日一起 PLAY BALL!',two:true,draw(){
+   ballField();
    for(let k=0;k<2;k++){const ox=k*HALF;
-     cells(ox).forEach(c=>framed(c.i,'round',c.x,c.y,c.w,c.h,12,'#f6ead6'));
+     cells(ox).forEach(c=>framed(c.i,'round',c.x,c.y,c.w,c.h,12,'#fffdf6'));
      cells(ox).forEach(c=>decoSet(KAKIDECO,k,c.x,c.y,c.w,c.h,c.i));
-     rrect(ox+70,1598,460,150,26);ctx.fillStyle='#f6ead6';ctx.fill();ctx.lineWidth=4;ctx.strokeStyle='#7a3d14';ctx.stroke();
+     rrect(ox+70,1598,460,150,26);ctx.fillStyle='#fffdf6';ctx.fill();ctx.lineWidth=4;ctx.strokeStyle='#1d5e33';ctx.stroke();
      ctx.save();ctx.setLineDash([8,6]);ctx.lineWidth=2;ctx.strokeStyle='#e2343f';rrect(ox+80,1608,440,130,20);ctx.stroke();ctx.restore();
-     text($('caption').value,ox+300,1676,fitFont($('caption').value,400,52,s=>`900 ${s}px "Noto Serif TC", ${TC}`),'#7a3d14');
-     text(dateStr(),ox+300,1722,'24px '+TC,'#b5652b');
+     text($('caption').value,ox+300,1676,fitFont($('caption').value,400,52,s=>`900 ${s}px "Noto Serif TC", ${TC}`),'#1d5e33');
+     text(dateStr(),ox+300,1722,'24px '+TC,'#e2343f');
    }
    cutLine('#fff6');
  }},
@@ -717,7 +717,14 @@ function kakiCloth(){
   for(let y=40;y<H;y+=120)for(let x=(Math.floor(y/120)%2)*60;x<W;x+=120){ctx.beginPath();ctx.arc(x,y,26,0,7);ctx.stroke();ctx.beginPath();ctx.arc(x-58,y,26,-.9,.9);ctx.arc(x+58,y,26,Math.PI-.9,Math.PI+.9);ctx.stroke()}
   ctx.restore();
 }
-const KAKIDECO=[['baseball','persimmon','bubbletea','taipei101'],['batball','lantern','persimmon','baseball']];
+const KAKIDECO=[['baseball','pineapple','bubbletea','taipei101'],['batball','lantern','pineapple','baseball']];
+function ballField(){
+  for(let i=0;i*90<H;i++){ctx.fillStyle=i%2?'#2f8f4e':'#38a05a';ctx.fillRect(0,i*90,W,90)}
+  ctx.save();ctx.globalAlpha=.10;ctx.fillStyle='#fff';for(let x=0;x<W;x+=180)ctx.fillRect(x,0,90,H);ctx.restore();
+  ctx.save();ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=6;
+  for(const ox of[0,HALF]){ctx.beginPath();ctx.moveTo(ox+300,H-40);ctx.lineTo(ox-60,H-400);ctx.moveTo(ox+300,H-40);ctx.lineTo(ox+660,H-400);ctx.stroke()}
+  ctx.restore();
+}
 const BRASSDECO=[['snowman','trumpet','tree','sax'],['horn','snowman','bells','gift']];
 const stickerCache={};
 function sticker(name,x,y,size,rot,flip){
