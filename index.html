@@ -58,10 +58,29 @@ dialog label{display:block;margin:12px 0 4px}dialog input{width:100%}
 dialog p{font-size:14px;opacity:.8}
 dialog .row{margin-top:16px}#cfgSave{background:var(--pink);color:#1b1420}#cfgCancel{background:#fff2;color:#fff}
 @media(max-width:860px){main{grid-template-columns:1fr}}
+body.shooting aside{display:none}body.shooting main{grid-template-columns:1fr}
+#startScr,#resScr{position:fixed;inset:0;z-index:50;background:radial-gradient(circle at 50% 30%,#4a1c2c,#140c14 75%);display:none;align-items:center;justify-content:center;padding:24px;gap:24px;overflow:auto}
+#startScr{flex-direction:column}#startScr.show,#resScr.show{display:flex}
+#startScr h2,#resScr h2{font-size:clamp(28px,4vw,48px);margin:0;text-align:center}
+#tplList{display:flex;gap:28px;flex-wrap:wrap;justify-content:center}
+.tpl{background:#fff1;border:4px solid transparent;border-radius:22px;padding:14px;cursor:pointer;color:#fff;font:inherit;text-align:center;transition:transform .15s}
+.tpl:hover,.tpl:focus-visible{border-color:var(--pink);transform:translateY(-4px)}
+.tpl canvas{height:min(58vh,560px);width:auto;display:block;border-radius:10px}
+.tpl b{display:block;font-size:24px;margin-top:10px}.tpl small{opacity:.7;font-size:15px}
+.startHint{font-size:18px;opacity:.75;margin:0}
+#adminBtn{position:absolute;right:16px;bottom:14px;font:inherit;font-size:13px;background:none;border:0;color:#fff7;cursor:pointer}
+#resAnim{height:min(86vh,820px);width:auto;border-radius:10px;box-shadow:0 10px 40px #000a;background:#fff1}
+.resSide{display:flex;flex-direction:column;gap:14px;align-items:stretch;width:min(360px,90vw)}
+#resQrWrap{background:#fff;color:#222;border-radius:18px;padding:18px;text-align:center}
+#resQr{display:flex;justify-content:center;min-height:0}#resQr:empty{display:none}
+#resQrMsg{font-size:16px;margin-top:8px;color:#555}
+.resSide button{font:inherit;font-size:20px;font-weight:800;padding:16px;border-radius:14px;border:0;cursor:pointer}
+#resPrint{background:var(--mint);color:#102}#resAgain{background:#fff2;color:#fff}#resDone{background:var(--pink);color:#1b1420}
+@media(max-width:860px){#resScr{flex-direction:column}#resAnim{height:60vh}}
 @media print{
   @page{size:100mm 148mm;margin:0}
   body{background:#fff;display:block}
-  header,main{display:none!important}
+  header,main,#startScr,#resScr{display:none!important}
   #printArea{display:block}
   #printArea img{width:100mm;height:148mm;display:block;object-fit:cover}
 }
@@ -71,6 +90,7 @@ dialog .row{margin-top:16px}#cfgSave{background:var(--pink);color:#1b1420}#cfgCa
 <header>
   <h1>📸 拍貼機</h1>
   <label>相機 <select id="cam"><option>載入中…</option></select></label>
+  <button id="guestBtn" style="font:inherit;font-size:15px;padding:6px 12px;border-radius:8px;border:0;background:var(--pink);color:#1b1420;cursor:pointer">🎬 開始畫面</button>
   <button id="cfgBtn" style="font:inherit;font-size:15px;padding:6px 12px;border-radius:8px;border:0;background:#fff2;color:#fff;cursor:pointer">☁️ 雲端設定</button>
   <label><input type="checkbox" id="mirror" checked> 鏡像</label>
   <label>第一張倒數 <select id="secs"><option>3</option><option selected>5</option><option>10</option></select> 秒</label>
@@ -109,6 +129,12 @@ dialog .row{margin-top:16px}#cfgSave{background:var(--pink);color:#1b1420}#cfgCa
   <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="cfgAuto" checked style="width:auto"> 拍完自動上傳</label>
   <div class="row"><button id="cfgCancel">取消</button><button id="cfgSave">儲存</button></div>
 </dialog>
+<div id="startScr"><h2>選一個拍貼樣式 📸</h2><div id="tplList"></div>
+  <p class="startHint">點一下樣式就開始拍照</p><button id="adminBtn">⚙️ 管理模式</button></div>
+<div id="resScr"><canvas id="resAnim" width="600" height="888"></canvas>
+  <div class="resSide"><h2>完成啦！🎉</h2>
+    <div id="resQrWrap"><div id="resQr"></div><div id="resQrMsg">準備中…</div></div>
+    <button id="resPrint">🖨️ 列印（P）</button><button id="resAgain">🔄 全部重拍（R）</button><button id="resDone">✅ 完成，換下一組（空白鍵）</button></div></div>
 <div id="printArea"><img id="printImg" alt=""></div>
 <script>
 {
@@ -116,7 +142,7 @@ const $=id=>document.getElementById(id);
 const v=$('v'),cv=$('preview');let ctx=cv.getContext('2d');
 const W=1200,H=1776,HALF=600;
 const TC='"Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif';
-let clips=[],gifCache=null,shots=[],busy=false,stream=null,cur='strip';
+let clips=[],framesCache=null,guest=true,animTimer=null,gifCache=null,shots=[],busy=false,stream=null,cur='strip';
 
 /* ---------- 共用小工具 ---------- */
 const dateStr=(sep='.')=>{const d=new Date();return d.getFullYear()+sep+String(d.getMonth()+1).padStart(2,'0')+sep+String(d.getDate()).padStart(2,'0')};
@@ -549,7 +575,7 @@ function pick(k){
     ' 列印時選 Canon SELPHY CP1500、紙張「明信片 100×148mm」、無邊框、縮放 100%。';
   render();fitStage();retakeBtns();
 }
-const render=()=>{gifCache=null;L[cur].draw()};
+const render=()=>{gifCache=null;framesCache=null;L[cur].draw()};
 const ASPECT={strip:540/390,grid:538/730,film:460/396,xmas:508/372};
 const ar=()=>ASPECT[cur]||500/360;
 function fitStage(){
@@ -605,17 +631,15 @@ function grabSmall(src){
 function recStart(){const buf=[];rec={buf,t:setInterval(()=>{if(v.videoWidth){buf.push(grabSmall());if(buf.length>GIF_FRAMES-1)buf.shift()}},125)}}
 function recStop(){if(!rec)return[];clearInterval(rec.t);const b=rec.buf;rec=null;return b}
 let gifLib=null;
-async function makeGif(progress){
+async function makeFrames(progress){
   const n=L[cur].n;
-  if(!$('gifOn').checked||clips.slice(0,n).filter(c=>c&&c.length).length<n)return null;
-  if(gifCache)return gifCache;
-  gifLib=gifLib||await import('https://cdn.jsdelivr.net/npm/gifenc@1.0.3/+esm');
-  const{GIFEncoder,quantize,applyPalette}=gifLib;
+  if(clips.slice(0,n).filter(c=>c&&c.length).length<n)return null;
+  if(framesCache)return framesCache;
   const oc=document.createElement('canvas');oc.width=W;oc.height=H;
-  const sc=document.createElement('canvas');sc.width=GIF_W;sc.height=GIF_H;const sg=sc.getContext('2d',{willReadFrequently:true});
-  const gif=GIFEncoder(),realShots=shots,realCtx=ctx,len=Math.min(...clips.slice(0,n).map(c=>c.length));
+  const realShots=shots,realCtx=ctx,len=Math.min(...clips.slice(0,n).map(c=>c.length));
   const seq=[...Array(len).keys(),...[...Array(len).keys()].reverse().slice(1,-1)];
-  const add=delay=>{sg.drawImage(oc,0,0,GIF_W,GIF_H);const d=sg.getImageData(0,0,GIF_W,GIF_H).data;const pal=quantize(d,256);gif.writeFrame(applyPalette(d,pal),GIF_W,GIF_H,{palette:pal,delay})};
+  const frames=[],delays=[];
+  const add=d=>{const c=document.createElement('canvas');c.width=GIF_W;c.height=GIF_H;c.getContext('2d').drawImage(oc,0,0,GIF_W,GIF_H);frames.push(c);delays.push(d)};
   try{
     ctx=oc.getContext('2d');
     for(let k=0;k<seq.length;k++){
@@ -624,6 +648,19 @@ async function makeGif(progress){
     }
     shots=realShots;L[cur].draw();add(2000);
   }finally{shots=realShots;ctx=realCtx}
+  framesCache={frames,delays};return framesCache;
+}
+async function makeGif(progress){
+  if(!$('gifOn').checked)return null;
+  if(gifCache)return gifCache;
+  const fr=await makeFrames(progress);if(!fr)return null;
+  gifLib=gifLib||await import('https://cdn.jsdelivr.net/npm/gifenc@1.0.3/+esm');
+  const{GIFEncoder,quantize,applyPalette}=gifLib;const gif=GIFEncoder();
+  for(let k=0;k<fr.frames.length;k++){
+    const d=fr.frames[k].getContext('2d',{willReadFrequently:true}).getImageData(0,0,GIF_W,GIF_H).data;
+    const pal=quantize(d,256);gif.writeFrame(applyPalette(d,pal),GIF_W,GIF_H,{palette:pal,delay:fr.delays[k]});
+    if(k%6===0)await wait(0);
+  }
   gif.finish();
   gifCache=new Blob([gif.bytes()],{type:'image/gif'});return gifCache;
 }
@@ -686,7 +723,7 @@ async function shoot(){
   const n=L[cur].n,first=+$('secs').value;
   for(let i=0;i<n;i++)await captureOne(i,n,i?3:first);
   $('go').style.display='';busy=false;retakeBtns();
-  if(cfg().auto)upload();
+  showResult();
 }
 
 /* ---------- 列印 / 存檔 ---------- */
@@ -702,6 +739,18 @@ document.addEventListener('keydown',e=>{
     else if(e.key==='r'||e.key==='R'||e.code==='Backspace'){e.preventDefault();reviewDone('retake')}
     return;
   }
+  if($('startScr').classList.contains('show')){
+    const ks=Object.keys(L),d=parseInt(e.key,10);
+    if(d>=1&&d<=ks.length){e.preventDefault();startWith(ks[d-1])}
+    else if(e.code==='Space'||e.code==='Enter'){e.preventDefault();startWith(cur)}
+    return;
+  }
+  if($('resScr').classList.contains('show')){
+    if(e.key==='p'||e.key==='P'){e.preventDefault();doPrint()}
+    else if(e.key==='r'||e.key==='R'){e.preventDefault();reshoot()}
+    else if(e.code==='Space'||e.code==='Enter'){e.preventDefault();finishResult()}
+    return;
+  }
   if(e.code==='Space'||e.code==='Enter'){e.preventDefault();shoot()}
   if(e.key==='p'||e.key==='P')doPrint();
 });
@@ -712,28 +761,76 @@ $('cfgCancel').onclick=()=>$('cfg').close();
 $('cfgSave').onclick=()=>{try{localStorage.setItem('pbCloud',JSON.stringify({url:$('cfgUrl').value.trim(),key:$('cfgKey').value.trim(),auto:$('cfgAuto').checked}))}catch(e){}$('cfg').close();$('cloudMsg').textContent='已儲存雲端設定 ✓'};
 $('qrBox').onclick=()=>$('qrBox').style.display='none';
 async function upload(){
-  const c=cfg(),msg=$('cloudMsg');
+  const c=cfg(),msg=$('cloudMsg'),say=t=>{msg.textContent=t;$('resQrMsg').textContent=t};
   if(!shots.filter(Boolean).length)return;
-  if(!c.url){msg.textContent='還沒設定雲端：按上方「☁️ 雲端設定」貼上 Apps Script 網址。';return}
-  msg.textContent='上傳到 Google 雲端硬碟中…';
+  if(!c.url){say('還沒設定雲端：管理模式 →「☁️ 雲端設定」貼上 Apps Script 網址。');return}
+  say('上傳到雲端中…');
   try{
     const d=new Date(),stamp=dateStr('')+'-'+String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0')+String(d.getSeconds()).padStart(2,'0');
     const jpg=cv.toDataURL('image/jpeg',.9).split(',')[1],files=[{name:'拍貼-'+stamp+'.jpg',mime:'image/jpeg',data:jpg}];
-    let g=null;try{g=await makeGif(p=>msg.textContent=`製作 GIF 中… ${p}%`)}catch(e){}
+    let g=null;try{g=await makeGif(p=>say(`製作動態 GIF 中… ${p}%`))}catch(e){}
     if(g)files.push({name:'拍貼-'+stamp+'.gif',mime:'image/gif',data:await blobB64(g)});
-    msg.textContent='上傳到 Google 雲端硬碟中…';
+    say('上傳到雲端中…');
     const r=await fetch(c.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
       body:JSON.stringify({key:c.key||'',name:'拍貼-'+stamp+'.jpg',image:jpg,folder:'拍貼-'+stamp,files})});
     const j=await r.json();if(!j.ok)throw new Error(j.error||'伺服器沒有回應');
     if(typeof QRCode==='undefined')throw new Error('QR Code 元件沒載入，請確認電腦有連網');
     $('qr').innerHTML='';new QRCode($('qr'),{text:j.url,width:240,height:240,correctLevel:QRCode.CorrectLevel.M});
-    $('qrBox').style.display='block';msg.textContent='上傳完成 ✓ 掃描畫面右上角的 QR Code 下載';
-  }catch(e){msg.textContent='上傳失敗：'+e.message+'（檢查網路、Apps Script 網址和密碼）'}
+    $('resQr').innerHTML='';new QRCode($('resQr'),{text:j.url,width:260,height:260,correctLevel:QRCode.CorrectLevel.M});
+    if(!$('resScr').classList.contains('show'))$('qrBox').style.display='block';
+    msg.textContent='上傳完成 ✓ 掃描 QR Code 下載';$('resQrMsg').textContent='📲 掃描 QR Code 下載照片和動態 GIF';
+  }catch(e){say('上傳失敗：'+e.message+'（檢查網路、Apps Script 網址和密碼）')}
 }
 $('up').onclick=upload;
 pick(KEEP[0]);
+/* ---------- 開始畫面（選樣式）與成果畫面 ---------- */
+function thumb(k){
+  const c=document.createElement('canvas');c.width=420;c.height=Math.round(420*H/W);
+  const oc=document.createElement('canvas');oc.width=W;oc.height=H;
+  const realShots=shots,realCtx=ctx,cap=$('caption').value;
+  try{shots=[];ctx=oc.getContext('2d');$('caption').value=L[k].cap;L[k].draw()}
+  finally{shots=realShots;ctx=realCtx;$('caption').value=cap}
+  c.getContext('2d').drawImage(oc,0,0,c.width,c.height);return c;
+}
+function buildTpls(){
+  const box=$('tplList');box.innerHTML='';
+  Object.keys(L).forEach((k,i)=>{const b=document.createElement('button');b.className='tpl';b.dataset.k=k;
+    b.appendChild(thumb(k));const t=document.createElement('b');t.textContent=L[k].name;b.appendChild(t);
+    const sm=document.createElement('small');sm.textContent=`按 ${i+1}・${L[k].n} 張`;b.appendChild(sm);
+    b.onclick=()=>startWith(k);box.appendChild(b)});
+}
+function showStart(){
+  clearTimeout(animTimer);guest=true;$('resScr').classList.remove('show');document.body.classList.remove('shooting');
+  buildTpls();$('startScr').classList.add('show');
+}
+function startWith(k){
+  if(busy)return;
+  $('startScr').classList.remove('show');pick(k);document.body.classList.add('shooting');
+  fitStage();requestAnimationFrame(()=>{fitStage();shoot()});
+}
+function playFrames(fr){
+  clearTimeout(animTimer);const c=$('resAnim'),g=c.getContext('2d');
+  if(!fr){g.drawImage(cv,0,0,c.width,c.height);return}
+  let i=0;const step=()=>{g.drawImage(fr.frames[i],0,0,c.width,c.height);const d=fr.delays[i];i=(i+1)%fr.frames.length;animTimer=setTimeout(step,d)};step();
+}
+async function showResult(){
+  document.body.classList.remove('shooting');fitStage();
+  $('resQr').innerHTML='';$('resQrMsg').textContent='製作動畫中…';
+  $('resAnim').getContext('2d').drawImage(cv,0,0,600,888);
+  $('resScr').classList.add('show');
+  let fr=null;try{fr=await makeFrames(p=>$('resQrMsg').textContent=`製作動畫中… ${p}%`)}catch(e){}
+  playFrames(fr);
+  const c=cfg();
+  if(c.url&&c.auto!==false)upload();
+  else $('resQrMsg').textContent=c.url?'按「管理模式 → ☁️ 上傳並顯示 QR Code」上傳':'（尚未設定雲端，所以沒有 QR Code）';
+}
+function finishResult(){clearTimeout(animTimer);$('resScr').classList.remove('show');if(guest)showStart()}
+function reshoot(){clearTimeout(animTimer);$('resScr').classList.remove('show');document.body.classList.add('shooting');fitStage();requestAnimationFrame(()=>{fitStage();shoot()})}
+$('resPrint').onclick=doPrint;$('resAgain').onclick=reshoot;$('resDone').onclick=finishResult;
+$('adminBtn').onclick=()=>{guest=false;$('startScr').classList.remove('show')};
+$('guestBtn').onclick=()=>{if(!busy)showStart()};
 document.fonts.ready.then(render);
-startCam(camSaved.get());fitStage();
+startCam(camSaved.get());fitStage();document.fonts.ready.then(showStart);
 }
 </script>
 </body>
