@@ -1098,7 +1098,7 @@ async function showResult(){
   if(c.url&&c.auto!==false)upload();
   else $('resQrMsg').textContent=c.url?'按「管理模式 → ☁️ 上傳並顯示 QR Code」上傳':'（尚未設定雲端，所以沒有 QR Code）';
 }
-function finishResult(){clearTimeout(animTimer);$('resScr').classList.remove('show');if(guest)showStart()}
+function finishResult(){clearTimeout(animTimer);$('resScr').classList.remove('show');showStart()}
 function reshoot(){clearTimeout(animTimer);$('resScr').classList.remove('show');document.body.classList.add('shooting');fitStage();requestAnimationFrame(()=>{fitStage();shoot()})}
 $('resPrint').onclick=doPrint;$('resAgain').onclick=reshoot;$('resDone').onclick=finishResult;
 $('adminBtn').onclick=()=>{guest=false;$('startScr').classList.remove('show')};
