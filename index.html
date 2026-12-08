@@ -164,7 +164,7 @@ const dateStr=(sep='.')=>{const d=new Date();return d.getFullYear()+sep+String(d
 const luma=h=>{const n=parseInt(h.slice(1),16);return .3*(n>>16)+.59*(n>>8&255)+.11*(n&255)};
 function cover(src,x,y,w,h){
   const r=w/h;let sw=src.width,sh=sw/r;if(sh>src.height){sh=src.height;sw=sh*r}
-  ctx.filter=$('bw').checked?'grayscale(1) contrast(1.1)':'none';
+  ctx.filter=$('bw').checked?'grayscale(1) contrast(1.1)':'none';ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
   ctx.drawImage(src,(src.width-sw)/2,(src.height-sh)/2,sw,sh,x,y,w,h);ctx.filter='none';
 }
 function slot(i,x,y,w,h){
@@ -834,7 +834,7 @@ function grabSmall(src){
   src=src||v;const sw0=src.videoWidth||src.width,sh0=src.videoHeight||src.height,a=ar();
   const c=document.createElement('canvas');c.width=360;c.height=Math.round(360/a);
   let sw=sw0,sh=sw/a;if(sh>sh0){sh=sh0;sw=sh*a}
-  const x=c.getContext('2d');if(src===v&&$('mirror').checked){x.translate(c.width,0);x.scale(-1,1)}
+  const x=c.getContext('2d');x.imageSmoothingQuality='high';if(src===v&&$('mirror').checked){x.translate(c.width,0);x.scale(-1,1)}
   x.drawImage(src,(sw0-sw)/2,(sh0-sh)/2,sw,sh,0,0,c.width,c.height);return c;
 }
 function recStart(){const buf=[];rec={buf,t:setInterval(()=>{if(v.videoWidth){buf.push(grabSmall());if(buf.length>GIF_FRAMES-1)buf.shift()}},125)}}
@@ -858,6 +858,13 @@ async function makeFrames(progress){
     shots=realShots;L[cur].draw();add(2000);
   }finally{shots=realShots;ctx=realCtx}
   framesCache={frames,delays};return framesCache;
+}
+/* 上傳用的高解析版本：同一個版型用兩倍尺寸（2400×3552）重新畫一次，手機放大看更清楚 */
+function hiRes(){
+  const oc=document.createElement('canvas');oc.width=W*2;oc.height=H*2;const g=oc.getContext('2d');g.scale(2,2);
+  const realCtx=ctx;
+  try{ctx=g;L[cur].draw()}catch(e){ctx=realCtx;return cv.toDataURL('image/jpeg',.92)}finally{ctx=realCtx}
+  return oc.toDataURL('image/jpeg',.92);
 }
 async function encodeGif(fr){
   gifLib=gifLib||await import('https://cdn.jsdelivr.net/npm/gifenc@1.0.3/+esm');
@@ -954,7 +961,7 @@ async function shoot(){
 }
 
 /* ---------- 列印 / 存檔 ---------- */
-function doPrint(){if(!shots.length||busy)return;$('printImg').src=cv.toDataURL('image/jpeg',.95);setTimeout(()=>window.print(),150)}
+function doPrint(){if(!shots.length||busy)return;$('printImg').src=cv.toDataURL('image/png');setTimeout(()=>window.print(),150)}
 $('print').onclick=doPrint;
 $('save').onclick=()=>{const a=document.createElement('a');a.href=cv.toDataURL('image/jpeg',.95);a.download='photobooth-'+Date.now()+'.jpg';a.click()};
 $('again').onclick=$('go').onclick=shoot;
@@ -1012,7 +1019,7 @@ async function upload(){
   if(!shots.filter(Boolean).length)return;
   if(!c.url){say('還沒設定雲端：管理模式 →「☁️ 雲端設定」貼上 Apps Script 網址。');return}
   const d=new Date(),stamp=dateStr('')+'-'+String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0')+String(d.getSeconds()).padStart(2,'0');
-  const jpg=cv.toDataURL('image/jpeg',.9).split(',')[1];
+  const jpg=hiRes().split(',')[1];
   let fr=null;try{fr=await makeFrames()}catch(e){}
   const wantGif=$('gifOn').checked&&fr,vid=lastVideo;
   say('建立雲端資料夾…');
