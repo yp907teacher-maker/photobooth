@@ -681,7 +681,7 @@ function decoSet(set,k,x,y,w,h,i,top){
   sticker(n,right?x+w-42:x+42,top?y+40:y+h-40,124,right?.15:-.15);
 }
 const TWDECO=[['bubbletea','pineapple','lantern','taipei101'],['taipei101','bubbletea','pineapple','lantern']];
-const TWJPDECO=[['bubbletea','torii','taipei101','sakura'],['fuji','lantern','dango','pineapple']];
+const TWJPDECO=[['bubbletea','torii','taipei101','sakura'],['fuji','lantern','dango','baseball']];
 const JPDECO=[['torii','fuji','dango','sakura'],['sakura','dango','fuji','torii']];
 /* ---------- 雪人、棒球、柿子貼紙（原創插圖） ---------- */
 Object.assign(INST,{
@@ -731,7 +731,7 @@ function kakiCloth(){
   for(let y=40;y<H;y+=120)for(let x=(Math.floor(y/120)%2)*60;x<W;x+=120){ctx.beginPath();ctx.arc(x,y,26,0,7);ctx.stroke();ctx.beginPath();ctx.arc(x-58,y,26,-.9,.9);ctx.arc(x+58,y,26,Math.PI-.9,Math.PI+.9);ctx.stroke()}
   ctx.restore();
 }
-const KAKIDECO=[['baseball','pineapple','bubbletea','taipei101'],['batball','lantern','pineapple','baseball']];
+const KAKIDECO=[['baseball','lantern','bubbletea','taipei101'],['batball','taipei101','bubbletea','baseball']];
 function ballField(){
   for(let i=0;i*90<H;i++){ctx.fillStyle=i%2?'#2f8f4e':'#38a05a';ctx.fillRect(0,i*90,W,90)}
   ctx.save();ctx.globalAlpha=.10;ctx.fillStyle='#fff';for(let x=0;x<W;x+=180)ctx.fillRect(x,0,90,H);ctx.restore();
