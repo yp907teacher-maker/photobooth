@@ -73,7 +73,7 @@ body.shooting aside{display:none}body.shooting main{grid-template-columns:1fr}
 #tplList{display:flex;gap:28px;flex-wrap:wrap;justify-content:center}
 .tpl{background:#fff1;border:4px solid transparent;border-radius:22px;padding:14px;cursor:pointer;color:#fff;font:inherit;text-align:center;transition:transform .15s}
 .tpl:hover,.tpl:focus-visible{border-color:var(--pink);transform:translateY(-4px)}
-.tpl canvas{height:min(58vh,560px,calc((100vw - 380px) / 3.4 * 1.48));width:auto;display:block;border-radius:10px}
+.tpl canvas{height:min(58vh,560px,calc((100vw - 380px) / 4 * 1.48));width:auto;display:block;border-radius:10px}
 #startScr{justify-content:safe center}#tplList{gap:clamp(12px,2vw,28px)}
 .tpl b{display:block;font-size:24px;margin-top:10px}.tpl small{opacity:.7;font-size:15px}
 .startHint{font-size:18px;opacity:.75;margin:0}
@@ -283,6 +283,19 @@ const L={
      sticker('bassdrum',ox+82,1676,120,-.1);sticker('cymbal',ox+520,1672,120,.1);
    }
    cutLine('#fff4');
+ }},
+ twjp:{name:'台日和風',sub:'台灣×日本',n:4,cap:'台灣 × 日本 いい日',two:true,draw(){
+   seigaiha(44,'#1f3b73','rgba(255,255,255,.25)');
+   seed=71;for(let i=0;i<16;i++)peony(rnd()*W,rnd()*H,28+rnd()*26,rnd()*6);
+   for(let i=0;i<40;i++)petal(rnd()*W,rnd()*H,8+rnd()*10,rnd()*6);
+   for(let k=0;k<2;k++){const ox=k*HALF;
+     cells(ox).forEach(c=>framed(c.i,'round',c.x,c.y,c.w,c.h,12,'#fdf6e3'));
+     cells(ox).forEach(c=>decoSet(TWJPDECO,k,c.x,c.y,c.w,c.h,c.i));
+     rrect(ox+70,1598,460,150,26);ctx.fillStyle='#fdf6e3';ctx.fill();ctx.lineWidth=4;ctx.strokeStyle='#c8102e';ctx.stroke();
+     text($('caption').value,ox+300,1676,fitFont($('caption').value,410,54,s=>`700 ${s}px "Zen Maru Gothic", ${TC}`),'#1f3b73');
+     text(dateStr(),ox+300,1722,'24px '+TC,'#c8102e');
+   }
+   cutLine('#fff6');
  }},
  kaki:{name:'台日棒球',sub:'台灣特色',n:4,cap:'台日一起 PLAY BALL!',two:true,draw(){
    ballField();
@@ -668,6 +681,7 @@ function decoSet(set,k,x,y,w,h,i,top){
   sticker(n,right?x+w-42:x+42,top?y+40:y+h-40,124,right?.15:-.15);
 }
 const TWDECO=[['bubbletea','pineapple','lantern','taipei101'],['taipei101','bubbletea','pineapple','lantern']];
+const TWJPDECO=[['bubbletea','torii','taipei101','sakura'],['fuji','lantern','dango','pineapple']];
 const JPDECO=[['torii','fuji','dango','sakura'],['sakura','dango','fuji','torii']];
 /* ---------- 雪人、棒球、柿子貼紙（原創插圖） ---------- */
 Object.assign(INST,{
@@ -754,7 +768,7 @@ function holly(x,y){
 
 /* ---------- 版型選單 ---------- */
 // 目前只開放的版型（想加回其他版型，把名稱加進這個清單：strip grid film bear cloud heart note brass xmas）
-const KEEP=['xmas','brass','kaki'];
+const KEEP=['xmas','brass','twjp','kaki'];
 for(const k of Object.keys(L))if(!KEEP.includes(k))delete L[k];
 if(KEEP.length<2)$('layouts').style.display='none';
 if(!KEEP.some(k=>['strip','grid'].includes(k)))$('frame').closest('label').style.display='none';
