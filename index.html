@@ -75,6 +75,22 @@ body.shooting{background:var(--deco,none),linear-gradient(160deg,#fdf8f1,#f3e9da
 #welcomeScr p{font-size:clamp(20px,2.6vw,30px);margin:0;color:#8a7766}
 #welcomeGo{margin-top:18px;font:inherit;font-size:clamp(28px,3.4vw,40px);font-weight:900;padding:22px 72px;border-radius:999px;border:0;background:var(--pink);color:#1b1420;cursor:pointer;box-shadow:0 12px 30px rgba(255,111,160,.35);animation:pulse 2s ease-in-out infinite}
 @keyframes pulse{50%{transform:scale(1.05)}}
+.wTop{display:flex;align-items:center;justify-content:center;gap:clamp(20px,5vw,80px)}
+.wMid{display:flex;flex-direction:column;align-items:center;gap:14px}
+.wDeck{position:relative;width:min(17vw,230px);aspect-ratio:1200/1776;border-radius:10px;box-shadow:0 14px 34px rgba(90,60,30,.25);background:#fff}
+#wDeckL{transform:rotate(-7deg)}#wDeckR{transform:rotate(7deg)}
+.wDeck canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:10px;opacity:0;transition:opacity 1s}
+.wDeck canvas.on{opacity:1}
+.wTap{font-size:15px!important;letter-spacing:.12em}
+.wSteps{list-style:none;display:flex;gap:clamp(10px,1.6vw,22px);margin:clamp(18px,4vh,44px) 0 0;padding:0;flex-wrap:wrap;justify-content:center}
+.wSteps li{width:clamp(150px,15vw,200px);background:#fffaf3;border:3px solid #eadcc8;border-radius:18px;padding:14px 12px;text-align:center;animation:stepHi 8s infinite}
+.wSteps li:nth-child(2){animation-delay:2s}.wSteps li:nth-child(3){animation-delay:4s}.wSteps li:nth-child(4){animation-delay:6s}
+.wSteps i{display:block;font-style:normal;font-size:38px;line-height:1.2}
+.wSteps b{display:inline-block;width:28px;height:28px;line-height:28px;border-radius:50%;background:#3a2a2a;color:#fff;font-size:15px;margin-bottom:6px}
+.wSteps span{display:block;font-size:17px;font-weight:700;color:#3a2a2a}.wSteps small{display:block;font-size:13px;color:#8a7766;margin-top:2px}
+@keyframes stepHi{0%,22%{transform:translateY(-8px) scale(1.04);border-color:#ff8fb1;background:#fff;box-shadow:0 12px 26px rgba(255,111,160,.25)}28%,100%{transform:none;border-color:#eadcc8;background:#fffaf3;box-shadow:none}}
+@media(max-width:860px){.wDeck{display:none}}
+@media (prefers-reduced-motion:reduce){#welcomeGo,.wSteps li{animation:none}}
 #startScr,#resScr{position:fixed;inset:0;z-index:50;background:var(--deco,none),linear-gradient(160deg,#fdf8f1,#f3e9da);color:#3a2a2a;display:none;align-items:center;justify-content:center;padding:24px;gap:24px;overflow:auto}
 #startScr{flex-direction:column}#startScr.show,#resScr.show{display:flex}
 #startScr h2,#resScr h2{font-size:clamp(28px,4vw,48px);margin:0;text-align:center}
@@ -150,7 +166,17 @@ body.shooting{background:var(--deco,none),linear-gradient(160deg,#fdf8f1,#f3e9da
 <div id="loginScr"><h2>🔒 請輸入登入碼</h2>
   <form id="loginForm" autocomplete="off"><input id="loginCode" type="password" inputmode="text" placeholder="登入碼" aria-label="登入碼" autofocus><button id="loginGo" type="submit">進入</button></form>
   <p id="loginErr"></p></div>
-<div id="welcomeScr"><h1>📸 拍貼機</h1><p>永平 × 東稜</p><button id="welcomeGo">開始</button><p style="font-size:16px">按一下或按空白鍵</p></div>
+<div id="welcomeScr">
+  <div class="wTop"><div class="wDeck" id="wDeckL"></div>
+    <div class="wMid"><h1>📸 拍貼機</h1><p>永平 × 東稜</p><button id="welcomeGo">START</button><p class="wTap">TAP ANYWHERE · 按一下開始</p></div>
+    <div class="wDeck" id="wDeckR"></div></div>
+  <ol class="wSteps">
+    <li><b>1</b><i>🎨</i><span>選一個樣式</span><small>Pick a frame</small></li>
+    <li><b>2</b><i>📸</i><span>看鏡頭拍 4 張</span><small>Smile × 4</small></li>
+    <li><b>3</b><i>🖨️</i><span>拍貼印出來</span><small>Print it</small></li>
+    <li><b>4</b><i>📲</i><span>掃 QR 帶走</span><small>Photo · GIF · Video</small></li>
+  </ol>
+</div>
 <div id="startScr"><h2>選一個拍貼樣式 📸</h2><div id="tplList"></div>
   <p class="startHint">點一下樣式就開始拍照</p><button id="adminBtn">⚙️ 管理模式</button></div>
 <div id="resScr"><canvas id="resAnim" width="600" height="888"></canvas>
@@ -1171,8 +1197,20 @@ async function showResult(){
   if(c.url&&c.auto!==false)upload();
   else $('resQrMsg').textContent=c.url?'按「管理模式 → ☁️ 上傳並顯示 QR Code」上傳':'（尚未設定雲端，所以沒有 QR Code）';
 }
-function showWelcome(){clearTimeout(animTimer);guest=true;$('resScr').classList.remove('show');$('startScr').classList.remove('show');document.body.classList.remove('shooting');$('welcomeScr').classList.add('show')}
-$('welcomeScr').onclick=()=>{$('welcomeScr').classList.remove('show');showStart()};
+let deckTimer=null,deckBuilt=false;
+function buildDecks(){
+  if(deckBuilt)return;deckBuilt=true;
+  const ks=KEEP.filter(k=>L[k]);
+  ks.forEach(k=>{$('wDeckL').appendChild(thumb(k))});
+  ks.slice(1).concat(ks.slice(0,1)).forEach(k=>{$('wDeckR').appendChild(thumb(k))});
+}
+function cycleDecks(){
+  let n=0;clearInterval(deckTimer);
+  const step=()=>{for(const id of['wDeckL','wDeckR']){const cs=$(id).children;for(let i=0;i<cs.length;i++)cs[i].classList.toggle('on',i===n%cs.length)}n++};
+  step();deckTimer=setInterval(step,2600);
+}
+function showWelcome(){clearTimeout(animTimer);buildDecks();cycleDecks();guest=true;$('resScr').classList.remove('show');$('startScr').classList.remove('show');document.body.classList.remove('shooting');$('welcomeScr').classList.add('show')}
+$('welcomeScr').onclick=()=>{clearInterval(deckTimer);$('welcomeScr').classList.remove('show');showStart()};
 function finishResult(){clearTimeout(animTimer);$('resScr').classList.remove('show');showWelcome()}
 function reshoot(){clearTimeout(animTimer);$('resScr').classList.remove('show');document.body.classList.add('shooting');fitStage();requestAnimationFrame(()=>{fitStage();shoot()})}
 $('resPrint').onclick=doPrint;$('resAgain').onclick=reshoot;$('resDone').onclick=finishResult;
