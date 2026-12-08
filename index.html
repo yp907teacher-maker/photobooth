@@ -73,7 +73,7 @@ body.shooting aside{display:none}body.shooting main{grid-template-columns:1fr}
 #tplList{display:flex;gap:28px;flex-wrap:wrap;justify-content:center}
 .tpl{background:#fff1;border:4px solid transparent;border-radius:22px;padding:14px;cursor:pointer;color:#fff;font:inherit;text-align:center;transition:transform .15s}
 .tpl:hover,.tpl:focus-visible{border-color:var(--pink);transform:translateY(-4px)}
-.tpl canvas{height:min(58vh,560px,calc((100vw - 380px) / 4 * 1.48));width:auto;display:block;border-radius:10px}
+.tpl canvas{height:min(58vh,560px,calc((100vw - 380px) / 3.4 * 1.48));width:auto;display:block;border-radius:10px}
 #startScr{justify-content:safe center}#tplList{gap:clamp(12px,2vw,28px)}
 .tpl b{display:block;font-size:24px;margin-top:10px}.tpl small{opacity:.7;font-size:15px}
 .startHint{font-size:18px;opacity:.75;margin:0}
@@ -275,7 +275,7 @@ const L={
      [['horn',1,1,0],['clarinet',0,1,-.5],['flute',1,0,-.35],['snare',0,1,.1]]];
    for(let k=0;k<2;k++){const ox=k*HALF;
      cells(ox).forEach(c=>framed(c.i,'round',c.x,c.y,c.w,c.h,12,'#fff6e0'));
-     cells(ox).forEach(c=>xmasDeco(1-k,c.x,c.y,c.w,c.h,c.i));
+     cells(ox).forEach(c=>decoSet(BRASSDECO,k,c.x,c.y,c.w,c.h,c.i));
      cells(ox).forEach(c=>{const[n,r,b,rot]=set[k][c.i];
        noteAt(r?c.x-18:c.x+c.w+22,c.y+90+(c.i%2)*130,15,'#f6d77a');});
      text($('caption').value,ox+300,1680,fitFont($('caption').value,330,62,s=>`700 ${s}px "Mountains of Christmas", cursive`),'#f6d77a');
@@ -283,6 +283,18 @@ const L={
      sticker('bassdrum',ox+82,1676,120,-.1);sticker('cymbal',ox+520,1672,120,.1);
    }
    cutLine('#fff4');
+ }},
+ kaki:{name:'台日棒球',sub:'柿染×台灣',n:4,cap:'台日一起 PLAY BALL!',two:true,draw(){
+   kakiCloth();
+   for(let k=0;k<2;k++){const ox=k*HALF;
+     cells(ox).forEach(c=>framed(c.i,'round',c.x,c.y,c.w,c.h,12,'#f6ead6'));
+     cells(ox).forEach(c=>decoSet(KAKIDECO,k,c.x,c.y,c.w,c.h,c.i));
+     rrect(ox+70,1598,460,150,26);ctx.fillStyle='#f6ead6';ctx.fill();ctx.lineWidth=4;ctx.strokeStyle='#7a3d14';ctx.stroke();
+     ctx.save();ctx.setLineDash([8,6]);ctx.lineWidth=2;ctx.strokeStyle='#e2343f';rrect(ox+80,1608,440,130,20);ctx.stroke();ctx.restore();
+     text($('caption').value,ox+300,1676,fitFont($('caption').value,400,52,s=>`900 ${s}px "Noto Serif TC", ${TC}`),'#7a3d14');
+     text(dateStr(),ox+300,1722,'24px '+TC,'#b5652b');
+   }
+   cutLine('#fff6');
  }},
  tw:{name:'台灣花布',sub:'古早味',n:4,cap:'TAIWAN 好好玩',two:true,draw(){
    ctx.fillStyle='#c8102e';ctx.fillRect(0,0,W,H);
@@ -657,6 +669,56 @@ function decoSet(set,k,x,y,w,h,i,top){
 }
 const TWDECO=[['bubbletea','pineapple','lantern','taipei101'],['taipei101','bubbletea','pineapple','lantern']];
 const JPDECO=[['torii','fuji','dango','sakura'],['sakura','dango','fuji','torii']];
+/* ---------- 雪人、棒球、柿子貼紙（原創插圖） ---------- */
+Object.assign(INST,{
+  snowman(g){
+    g.lineCap='round';g.lineWidth=5;g.strokeStyle='#6b4a2b';
+    g.beginPath();g.moveTo(-34,16);g.lineTo(-80,-10);g.moveTo(-66,-2);g.lineTo(-74,-22);g.moveTo(34,16);g.lineTo(80,-10);g.moveTo(66,-2);g.lineTo(76,-20);g.stroke();
+    g.beginPath();g.arc(0,46,46,0,7);pth(g,'#fff','#9cc3e0',4);
+    g.beginPath();g.arc(0,-24,32,0,7);pth(g,'#fff','#9cc3e0',4);
+    for(const y of[30,50,70]){g.beginPath();g.arc(0,y,5,0,7);pth(g,'#2b2b2b')}
+    g.beginPath();g.roundRect(-36,-4,72,14,7);pth(g,'#e2343f','#7a1f28',2);g.beginPath();g.roundRect(14,4,14,30,5);pth(g,'#e2343f','#7a1f28',2);
+    g.beginPath();g.arc(-11,-30,4,0,7);g.arc(11,-30,4,0,7);pth(g,'#2b2b2b');
+    g.beginPath();g.moveTo(-2,-24);g.lineTo(22,-19);g.lineTo(-2,-16);g.closePath();pth(g,'#ff8a2a','#b85a10',1.5);
+    g.beginPath();g.rect(-30,-58,60,8);pth(g,'#2b2b2b');g.beginPath();g.rect(-20,-90,40,34);pth(g,'#2b2b2b');g.beginPath();g.rect(-20,-66,40,6);pth(g,'#e2343f');
+  },
+  baseball(g){
+    g.beginPath();g.arc(0,0,62,0,7);pth(g,'#fffdf6','#b9b0a0',4);
+    g.lineWidth=3;g.strokeStyle='#e2343f';g.lineCap='round';
+    for(const[cx,a0]of[[-104,0],[104,Math.PI]]){
+      g.beginPath();g.arc(cx,0,72,a0-.62,a0+.62);g.stroke();
+      for(let t=-.52;t<=.53;t+=.13){const ang=a0+t,x=cx+Math.cos(ang)*72,y=Math.sin(ang)*72,tx=-Math.sin(ang),ty=Math.cos(ang),nx=Math.cos(ang),ny=Math.sin(ang);
+        g.beginPath();g.moveTo(x-nx*7+tx*3,y-ny*7+ty*3);g.lineTo(x+nx*7-tx*3,y+ny*7-ty*3);g.stroke()}
+    }
+  },
+  batball(g){
+    g.save();g.rotate(-.75);
+    g.beginPath();g.moveTo(-6,92);g.lineTo(-7,10);g.quadraticCurveTo(-16,-60,-15,-88);g.quadraticCurveTo(0,-100,15,-88);g.quadraticCurveTo(16,-60,7,10);g.lineTo(6,92);g.closePath();pth(g,'#d9a45f','#7a4f1f');
+    g.beginPath();g.rect(-7,60,14,32);pth(g,'#2b2b2b');g.beginPath();g.ellipse(0,94,11,5,0,0,7);pth(g,'#7a4f1f');
+    g.restore();
+    g.save();g.translate(44,40);g.scale(.45,.45);INST.baseball(g);g.restore();
+  },
+  persimmon(g){
+    g.beginPath();g.ellipse(0,20,70,48,0,0,7);pth(g,'#ef7418','#a8530e');
+    g.beginPath();g.ellipse(-22,0,14,9,-.6,0,7);pth(g,'rgba(255,255,255,.45)');
+    for(let i=0;i<4;i++){g.save();g.translate(0,-30);g.rotate(i*Math.PI/2+Math.PI/4);g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(10,-14,0,-30);g.quadraticCurveTo(-10,-14,0,0);g.closePath();pth(g,'#3f8a3a','#1f5a1c',2);g.restore()}
+    g.beginPath();g.rect(-4,-52,8,20);pth(g,'#6b4a2b');
+    g.save();g.translate(30,-46);g.rotate(.5);g.beginPath();g.ellipse(0,0,24,10,0,0,7);pth(g,'#5aa04a','#1f5a1c',2);g.restore();
+  },
+});
+function kakiCloth(){
+  const gr=ctx.createLinearGradient(0,0,W,H);gr.addColorStop(0,'#c06a2c');gr.addColorStop(.5,'#a95a24');gr.addColorStop(1,'#c47634');
+  ctx.fillStyle=gr;ctx.fillRect(0,0,W,H);
+  seed=61;
+  for(let i=0;i<70;i++){const x=rnd()*W,y=rnd()*H,r=60+rnd()*160;const rg=ctx.createRadialGradient(x,y,0,x,y,r);
+    rg.addColorStop(0,rnd()<.5?'rgba(80,30,5,.16)':'rgba(255,200,140,.12)');rg.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=rg;ctx.fillRect(x-r,y-r,r*2,r*2)}
+  ctx.globalAlpha=.10;ctx.fillStyle='#3a1a05';for(let y=0;y<H;y+=4)ctx.fillRect(0,y,W,1);ctx.fillStyle='#fff3e0';for(let x=0;x<W;x+=5)ctx.fillRect(x,0,1,H);ctx.globalAlpha=1;
+  ctx.save();ctx.globalAlpha=.16;ctx.strokeStyle='#fff3e0';ctx.lineWidth=2;
+  for(let y=40;y<H;y+=120)for(let x=(Math.floor(y/120)%2)*60;x<W;x+=120){ctx.beginPath();ctx.arc(x,y,26,0,7);ctx.stroke();ctx.beginPath();ctx.arc(x-58,y,26,-.9,.9);ctx.arc(x+58,y,26,Math.PI-.9,Math.PI+.9);ctx.stroke()}
+  ctx.restore();
+}
+const KAKIDECO=[['baseball','persimmon','bubbletea','taipei101'],['batball','lantern','persimmon','baseball']];
+const BRASSDECO=[['snowman','trumpet','tree','sax'],['horn','snowman','bells','gift']];
 const stickerCache={};
 function sticker(name,x,y,size,rot,flip){
   let c=stickerCache[name];
@@ -685,7 +747,7 @@ function holly(x,y){
 
 /* ---------- 版型選單 ---------- */
 // 目前只開放的版型（想加回其他版型，把名稱加進這個清單：strip grid film bear cloud heart note brass xmas）
-const KEEP=['xmas','brass','tw','jp'];
+const KEEP=['xmas','brass','kaki'];
 for(const k of Object.keys(L))if(!KEEP.includes(k))delete L[k];
 if(KEEP.length<2)$('layouts').style.display='none';
 if(!KEEP.some(k=>['strip','grid'].includes(k)))$('frame').closest('label').style.display='none';
