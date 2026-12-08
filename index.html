@@ -270,7 +270,7 @@ const L={
    }
    cutLine('#0002');
  }},
- brass:{name:'聖誕樂隊',sub:'管樂＋打擊',n:4,cap:'Merry Christmas',two:true,draw(){
+ brass:{name:'聖誕管樂',sub:'雪人＋管樂',n:4,cap:'Merry Christmas',two:true,draw(){
    ctx.fillStyle='#174a37';ctx.fillRect(0,0,W,H);
    seed=31;for(let i=0;i<90;i++){const a=.25+rnd()*.5,x=rnd()*W,y=rnd()*H,r=3+rnd()*6;if(y>1585)continue;ctx.globalAlpha=a;starAt(x,y,r,'#f6d77a')}ctx.globalAlpha=1;
    const set=[
