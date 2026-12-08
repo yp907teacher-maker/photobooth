@@ -18,12 +18,13 @@ select,input[type=text]{font:inherit;font-size:15px;padding:6px 8px;border-radiu
 select option{color:#000}
 input[type=color]{width:40px;height:34px;border:0;background:none}
 main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;padding:20px}
-#stageWrap{display:flex;justify-content:center;align-items:flex-start;min-width:0}
+#stageWrap{display:flex;flex-direction:column;justify-content:center;align-items:center;min-width:0}
 #stage{position:relative;background:#000;border-radius:16px;overflow:hidden;display:flex;align-items:center;justify-content:center;width:100%;height:60vh}
 #review{position:absolute;inset:0;display:none;background:#000}
 #review canvas{width:100%;height:100%;display:block}
-#revBar{position:absolute;left:0;right:0;bottom:0;display:flex;gap:12px;justify-content:center;padding:16px;background:linear-gradient(transparent,#000a)}
-#revBar button{font:inherit;font-size:clamp(16px,2.4vw,24px);font-weight:800;padding:14px 26px;border-radius:999px;border:0;cursor:pointer}
+#revBar{display:none;gap:12px;justify-content:center;padding:14px 0 0;width:100%}#revBar.show{display:flex}
+#revBar .k{opacity:.6;font-weight:600}@media(max-width:860px){#revBar .k{display:none}}
+#revBar button{font:inherit;font-size:clamp(17px,2.4vw,24px);font-weight:800;padding:14px 26px;border-radius:999px;border:0;cursor:pointer;box-shadow:0 6px 18px rgba(90,60,30,.18)}
 #revRetake{background:#fff;color:#1b1420}#revOk{background:var(--pink);color:#1b1420}
 #revTag{position:absolute;top:14px;left:18px;font-size:20px;background:#0008;padding:4px 14px;border-radius:20px}
 #retakes{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px}
@@ -141,10 +142,10 @@ body.shooting{background:var(--deco,none),linear-gradient(160deg,#fdf8f1,#f3e9da
     <video id="v" autoplay playsinline muted class="mirror"></video>
     <div id="count"></div><div id="flash"></div><div id="shotNo"></div>
     <div id="qrBox" title="點一下關閉"><b>掃我下載照片 📲</b><div id="qr"></div><small>點一下關閉</small></div>
-    <div id="review"><canvas id="revCv"></canvas><div id="revTag"></div>
-      <div id="revBar"><button id="revRetake">🔄 重拍這張（R）</button><button id="revOk">👍 好，下一張（空白鍵）</button></div></div>
+    <div id="review"><canvas id="revCv"></canvas><div id="revTag"></div></div>
     <button id="go">開始拍照（空白鍵）</button>
-  </div></div>
+  </div>
+  <div id="revBar"><button id="revRetake">🔄 重拍這張 <span class="k">R</span></button><button id="revOk"></button></div></div>
   <aside>
     <div id="layouts"></div>
     <div id="retakes"></div>
@@ -878,7 +879,7 @@ const ar=()=>ASPECT[cur]||500/360;
 function fitStage(){
   const st=$('stage'),wrap=$('stageWrap'),a=ar();
   const top=wrap.getBoundingClientRect().top+window.scrollY;
-  let w=wrap.clientWidth,maxH=Math.max(260,window.innerHeight-(window.innerWidth<860?160:top+24));
+  let w=wrap.clientWidth,maxH=Math.max(240,window.innerHeight-(window.innerWidth<860?160:top+24)-84);
   let h=w/a;if(h>maxH){h=maxH;w=h*a}
   st.style.width=w+'px';st.style.height=h+'px';$('count').style.fontSize=Math.round(Math.max(48,h*.16))+'px';
 }
@@ -1007,9 +1008,9 @@ function showReview(frame,i,n){
   g.filter=$('bw').checked?'grayscale(1) contrast(1.1)':'none';
   g.drawImage(frame,(frame.width-sw)/2,(frame.height-sh)/2,sw,sh,0,0,rc.width,rc.height);
   $('revTag').textContent=`第 ${i+1} / ${n} 張`;
-  $('revOk').textContent=i===n-1?'✅ 好，完成（空白鍵）':'👍 好，下一張（空白鍵）';
+  $('revOk').innerHTML=(i===n-1?'✅ 好，完成':'👍 好，下一張')+' <span class="k">空白鍵</span>';$('revBar').classList.add('show');
   $('review').style.display='block';
-  return new Promise(res=>{reviewDone=c=>{reviewDone=null;$('review').style.display='none';res(c)}});
+  return new Promise(res=>{reviewDone=c=>{reviewDone=null;$('review').style.display='none';$('revBar').classList.remove('show');res(c)}});
 }
 $('revRetake').onclick=()=>reviewDone&&reviewDone('retake');
 $('revOk').onclick=()=>reviewDone&&reviewDone('ok');
