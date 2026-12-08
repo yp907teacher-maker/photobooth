@@ -74,7 +74,7 @@ body.shooting aside{display:none}body.shooting main{grid-template-columns:1fr}
 #tplList{display:flex;gap:28px;flex-wrap:wrap;justify-content:center}
 .tpl{background:#fff;border:4px solid transparent;border-radius:22px;padding:14px;cursor:pointer;color:#3a2a2a;box-shadow:0 12px 32px rgba(90,60,30,.14);font:inherit;text-align:center;transition:transform .15s}
 .tpl:hover,.tpl:focus-visible{border-color:var(--pink);transform:translateY(-4px)}
-.tpl canvas{height:min(58vh,560px,calc((100vw - 380px) / 4 * 1.48));width:auto;display:block;border-radius:10px}
+.tpl canvas{height:min(58vh,560px,calc((100vw - 380px) / 4 * 1.48));width:auto;display:block;border-radius:10px;box-shadow:0 0 0 1px #e3d4c0,0 4px 12px rgba(90,60,30,.12)}
 #startScr{justify-content:safe center}#tplList{gap:clamp(12px,2vw,28px)}
 .tpl small{display:block;margin:10px auto 0;width:34px;height:34px;line-height:34px;border-radius:50%;background:#f3e9da;color:#8a7766;font-size:17px;font-weight:700}
 .startHint{font-size:18px;color:#8a7766;margin:0}
@@ -1110,7 +1110,7 @@ pick(KEEP[0]);
 /* 開始／成果／登入畫面的背景小點綴（淡淡的星星、雪花、櫻花瓣、油桐花） */
 {const pc=document.createElement('canvas');pc.width=pc.height=420;const g=pc.getContext('2d');
   let sd=9;const r=()=>(sd=sd*16807%2147483647)/2147483647;
-  for(let i=0;i<22;i++){const x=r()*420,y=r()*420,t=i%4,sz=6+r()*7,a=r()*6;g.save();g.translate(x,y);g.rotate(a);g.globalAlpha=.55;
+  for(let i=0;i<22;i++){const x=r()*420,y=r()*420,t=i%4,sz=6+r()*7,a=r()*6;g.save();g.translate(x,y);g.rotate(a);g.globalAlpha=.38;
     if(t===0){g.fillStyle='#e9c46a';g.beginPath();for(let j=0;j<10;j++){const an=-Math.PI/2+j*Math.PI/5,rr=j%2?sz*.45:sz;g.lineTo(Math.cos(an)*rr,Math.sin(an)*rr)}g.fill()}
     else if(t===1){g.strokeStyle='#9cc3e0';g.lineWidth=1.6;g.lineCap='round';for(let j=0;j<6;j++){g.rotate(Math.PI/3);g.beginPath();g.moveTo(0,0);g.lineTo(0,-sz);g.stroke()}}
     else if(t===2){g.fillStyle='#f4a9bf';g.beginPath();g.moveTo(0,0);g.bezierCurveTo(-sz,-sz*.6,-sz*.6,-sz*1.8,0,-sz*1.6);g.bezierCurveTo(sz*.6,-sz*1.8,sz,-sz*.6,0,0);g.fill()}
