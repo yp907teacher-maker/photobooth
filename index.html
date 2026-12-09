@@ -1050,7 +1050,18 @@ async function shoot(){
 }
 
 /* ---------- 列印 / 存檔 ---------- */
-function doPrint(){if(!shots.length||busy)return;$('printImg').src=cv.toDataURL('image/png');setTimeout(()=>window.print(),150)}
+// 相印機滿版列印會把圖放大、四邊各切掉約 3%，所以列印時把整張縮小，外圈用邊框顏色延伸補滿
+const PRINT_SAFE=(()=>{const v=parseFloat(localStorage.getItem('pbPrintScale'));return v>0.8&&v<=1?v:0.92})();
+function printURL(){
+  const pc=document.createElement('canvas');pc.width=W;pc.height=H;const p=pc.getContext('2d');
+  const w=Math.round(W*PRINT_SAFE),h=Math.round(H*PRINT_SAFE),x=Math.round((W-w)/2),y=Math.round((H-h)/2);
+  p.imageSmoothingQuality='high';p.drawImage(cv,x,y,w,h);
+  p.imageSmoothingEnabled=false;const e=2;
+  p.drawImage(pc,x,y+e,w,1,x,0,w,y+e);p.drawImage(pc,x,y+h-e-1,w,1,x,y+h-e,w,H-y-h+e);
+  p.drawImage(pc,x+e,0,1,H,0,0,x+e,H);p.drawImage(pc,x+w-e-1,0,1,H,x+w-e,0,W-x-w+e,H);
+  return pc.toDataURL('image/png');
+}
+function doPrint(){if(!shots.length||busy)return;$('printImg').src=printURL();setTimeout(()=>window.print(),150)}
 $('print').onclick=doPrint;
 $('save').onclick=()=>{const a=document.createElement('a');a.href=cv.toDataURL('image/jpeg',.95);a.download='photobooth-'+Date.now()+'.jpg';a.click()};
 $('again').onclick=$('go').onclick=shoot;
