@@ -1050,8 +1050,8 @@ async function shoot(){
 }
 
 /* ---------- 列印 / 存檔 ---------- */
-// 相印機滿版列印會把圖放大、四邊各切掉約 3%，所以列印時把整張縮小，外圈用邊框顏色延伸補滿
-const PRINT_SAFE=(()=>{const v=parseFloat(localStorage.getItem('pbPrintScale'));return v>0.8&&v<=1?v:0.92})();
+// 相印機滿版列印會把圖放大、四邊各切掉約 3%（縮 95%），所以列印時把整張縮小，外圈用邊框顏色延伸補滿
+const PRINT_SAFE=(()=>{const v=parseFloat(localStorage.getItem('pbPrintScale'));return v>0.8&&v<=1?v:0.95})();
 function printURL(){
   const pc=document.createElement('canvas');pc.width=W;pc.height=H;const p=pc.getContext('2d');
   const w=Math.round(W*PRINT_SAFE),h=Math.round(H*PRINT_SAFE),x=Math.round((W-w)/2),y=Math.round((H-h)/2);
