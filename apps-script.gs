@@ -1,4 +1,4 @@
-// 拍貼機 → Google 雲端硬碟 上傳程式（第 3 版：先開資料夾給 QR Code，再一個一個放照片、GIF、影片）
+// 拍貼機 → Google 雲端硬碟 上傳程式（第 4 版：先開資料夾給 QR Code，再一個一個放照片、GIF；花絮影片統一放「全部花絮影片」）
 // 每拍一組，會在雲端硬碟「拍貼機照片」資料夾裡開一個小資料夾，設成「知道連結的人都能查看」，
 // QR Code 連到這個小資料夾，照片、動態 GIF、花絮影片上傳完就會陸續出現。
 
@@ -19,6 +19,13 @@ function doPost(e) {
 
     // 第 3 版：把一個檔案放進剛剛開的資料夾
     if (data.action === 'put') {
+      // 第 4 版：花絮影片統一放進「全部花絮影片」大資料夾（不公開）
+      if (data.shared) {
+        const it = getFolder().getFoldersByName(String(data.shared));
+        const big = it.hasNext() ? it.next() : getFolder().createFolder(String(data.shared));
+        big.createFile(Utilities.newBlob(Utilities.base64Decode(data.data), data.mime, data.name));
+        return reply({ ok: true });
+      }
       const sub = DriveApp.getFolderById(data.folderId);
       if (!isInside(sub)) return reply({ ok: false, error: '資料夾不對' });
       sub.createFile(Utilities.newBlob(Utilities.base64Decode(data.data), data.mime, data.name));

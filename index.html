@@ -22,6 +22,10 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;padd
 #stage{position:relative;background:#000;border-radius:16px;overflow:hidden;display:flex;align-items:center;justify-content:center;width:100%;height:60vh}
 #review{position:absolute;inset:0;display:none;background:#000}
 #review canvas{width:100%;height:100%;display:block}
+#intro{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(20,14,10,.45);z-index:6}#intro.show{display:flex}
+.inCard{background:#fffaf3;color:#3a2a2a;border-radius:22px;padding:clamp(18px,3vw,32px) clamp(20px,4vw,44px);max-width:min(560px,88%);box-shadow:0 12px 40px rgba(0,0,0,.25)}
+.inCard h3{margin:0 0 10px;font-size:clamp(22px,3vw,32px)}.inCard ul{margin:0 0 18px;padding-left:1.2em;font-size:clamp(16px,2.1vw,22px);line-height:1.7}
+#inGo{font:inherit;font-size:clamp(18px,2.4vw,24px);font-weight:800;padding:14px 30px;border-radius:999px;border:0;background:var(--pink);color:#1b1420;cursor:pointer;width:100%}#inGo .k{opacity:.6;font-weight:600}
 #revBar{display:none;gap:12px;justify-content:center;padding:14px 0 0;width:100%}#revBar.show{display:flex}
 #revBar .k{opacity:.6;font-weight:600}@media(max-width:860px){#revBar .k{display:none}}
 #revBar button{font:inherit;font-size:clamp(17px,2.4vw,24px);font-weight:800;padding:14px 26px;border-radius:999px;border:0;cursor:pointer;box-shadow:0 6px 18px rgba(90,60,30,.18)}
@@ -136,6 +140,9 @@ body.shooting{background:var(--deco,none),linear-gradient(160deg,#fdf8f1,#f3e9da
   <label><input type="checkbox" id="bw"> 黑白</label>
   <label><input type="checkbox" id="gifOn" checked> 動態 GIF</label>
   <label><input type="checkbox" id="vidOn" checked> 花絮影片</label>
+  <label>重拍次數 <select id="retakeMax"><option value="0">不能重拍</option><option value="1">1 次</option><option value="2">2 次</option><option value="3" selected>3 次</option><option value="5">5 次</option><option value="99">不限</option></select></label>
+  <label><input type="checkbox" id="printOn" checked> 列印按鈕</label>
+  <label><input type="checkbox" id="introOn" checked> 拍前說明</label>
 </header>
 <main>
   <div id="stageWrap"><div id="stage">
@@ -144,6 +151,11 @@ body.shooting{background:var(--deco,none),linear-gradient(160deg,#fdf8f1,#f3e9da
     <div id="qrBox" title="點一下關閉"><b>掃我下載照片 📲</b><div id="qr"></div><small>點一下關閉</small></div>
     <div id="review"><canvas id="revCv"></canvas><div id="revTag"></div></div>
     <button id="go">開始拍照（空白鍵）</button>
+    <div id="intro"><div class="inCard"><h3>準備好了嗎？</h3><ul>
+      <li>總共拍 <b>4 張</b>，每張可以換不同動作</li>
+      <li id="inRetake"></li>
+      <li>拍完掃 QR Code，帶走照片和動態 GIF</li></ul>
+      <button id="inGo">開始拍 ▶ <span class="k">空白鍵</span></button></div></div>
   </div>
   <div id="revBar"><button id="revRetake">🔄 重拍這張 <span class="k">R</span></button><button id="revOk"></button></div></div>
   <aside>
@@ -178,7 +190,7 @@ body.shooting{background:var(--deco,none),linear-gradient(160deg,#fdf8f1,#f3e9da
     <li><b>1</b><i>🎨</i><span>選一個樣式</span><small>Pick a frame</small></li>
     <li><b>2</b><i>📸</i><span>看鏡頭拍 4 張</span><small>Smile × 4</small></li>
     <li><b>3</b><i>🖨️</i><span>拍貼印出來</span><small>Print it</small></li>
-    <li><b>4</b><i>📲</i><span>掃 QR 帶走</span><small>Photo · GIF · Video</small></li>
+    <li><b>4</b><i>📲</i><span>掃 QR 帶走</span><small>Photo · GIF</small></li>
   </ol>
 </div>
 <div id="startScr"><h2>選一個拍貼樣式 📸</h2><div id="tplList"></div>
@@ -1002,17 +1014,39 @@ function grab(){
   x.drawImage(v,0,0);return c;
 }
 let reviewDone=null;
+/* ---------- 現場設定（存在這台電腦）：重拍次數、列印按鈕、拍前說明 ---------- */
+const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+$('retakeMax').value=store.get('pbRetakeMax','3');$('printOn').checked=store.get('pbPrintOn','1')==='1';$('introOn').checked=store.get('pbIntro','1')==='1';
+const retakeMax=()=>{const n=+$('retakeMax').value;return n>=99?Infinity:n};
+const printOn=()=>$('printOn').checked;
+function applyPrint(){const on=printOn();$('print').style.display=on?'':'none';$('resPrint').style.display=on?'':'none';
+  const st=document.querySelector('.wSteps li:nth-child(3)');if(st)st.style.display=on?'':'none'}
+function applyRetake(){$('resAgain').style.display=retakeMax()===Infinity?'':'none'}
+$('retakeMax').onchange=()=>{store.set('pbRetakeMax',$('retakeMax').value);applyRetake()};
+$('printOn').onchange=()=>{store.set('pbPrintOn',printOn()?'1':'0');applyPrint()};
+$('introOn').onchange=()=>store.set('pbIntro',$('introOn').checked?'1':'0');
+applyPrint();applyRetake();
+let retakesLeft=Infinity,introDone=null;
+function showIntro(){
+  const m=retakeMax();
+  $('inRetake').textContent=m===0?'每張拍完就定案，不能重拍':m===Infinity?'每張拍完會給你看，不滿意可以重拍':`每張拍完會給你看，不滿意可以重拍（4 張加起來最多重拍 ${m} 次）`;
+  $('intro').classList.add('show');
+  return new Promise(res=>{introDone=()=>{introDone=null;$('intro').classList.remove('show');res()}});
+}
+$('inGo').onclick=()=>introDone&&introDone();
 function showReview(frame,i,n){
   const rc=$('revCv'),st=$('stage');rc.width=st.clientWidth*2;rc.height=st.clientHeight*2;
   const g=rc.getContext('2d'),r=rc.width/rc.height;let sw=frame.width,sh=sw/r;if(sh>frame.height){sh=frame.height;sw=sh*r}
   g.filter=$('bw').checked?'grayscale(1) contrast(1.1)':'none';
   g.drawImage(frame,(frame.width-sw)/2,(frame.height-sh)/2,sw,sh,0,0,rc.width,rc.height);
-  $('revTag').textContent=`第 ${i+1} / ${n} 張`;
+  const can=retakesLeft>0;$('revRetake').style.display=can?'':'none';
+  $('revTag').textContent=`第 ${i+1} / ${n} 張`+(retakesLeft===Infinity?'':can?` · 還可以重拍 ${retakesLeft} 次`:' · 重拍次數用完了');
   $('revOk').innerHTML=(i===n-1?'✅ 好，完成':'👍 好，下一張')+' <span class="k">空白鍵</span>';$('revBar').classList.add('show');
   $('review').style.display='block';
   return new Promise(res=>{reviewDone=c=>{reviewDone=null;$('review').style.display='none';$('revBar').classList.remove('show');res(c)}});
 }
-$('revRetake').onclick=()=>reviewDone&&reviewDone('retake');
+const tryRetake=()=>{if(reviewDone&&retakesLeft>0)reviewDone('retake')};
+$('revRetake').onclick=tryRetake;
 $('revOk').onclick=()=>reviewDone&&reviewDone('ok');
 async function captureOne(i,n,secs){
   for(;;){
@@ -1026,7 +1060,7 @@ async function captureOne(i,n,secs){
     shots[i]=f;render();$('shotNo').style.display='none';
     await wait(350);
     if(await showReview(f,i,n)==='ok')return;
-    secs=3;
+    retakesLeft--;secs=3;
   }
 }
 function retakeBtns(){
@@ -1035,14 +1069,17 @@ function retakeBtns(){
 }
 $('retakes').onclick=e=>{const b=e.target.closest('button');if(b)retakeOne(+b.dataset.i)};
 async function retakeOne(i){
-  if(busy||!v.videoWidth)return;busy=true;retakeBtns();$('qrBox').style.display='none';$('go').style.display='none';
+  if(busy||!v.videoWidth)return;busy=true;retakesLeft=Infinity;retakeBtns();$('qrBox').style.display='none';$('go').style.display='none';
   await captureOne(i,L[cur].n,3);
   $('go').style.display='';busy=false;retakeBtns();
   if(cfg().auto)upload();
 }
 async function shoot(){
-  if(busy||!v.videoWidth)return;busy=true;shots=[];clips=[];vidStart();render();retakeBtns();$('qrBox').style.display='none';$('cloudMsg').textContent='';
+  if(busy||!v.videoWidth)return;busy=true;shots=[];clips=[];render();retakeBtns();$('qrBox').style.display='none';$('cloudMsg').textContent='';
   $('go').style.display='none';
+  retakesLeft=guest?retakeMax():Infinity;
+  if(guest&&$('introOn').checked)await showIntro();
+  vidStart();
   const n=L[cur].n,first=+$('secs').value;
   for(let i=0;i<n;i++)await captureOne(i,n,i?3:first);
   $('go').style.display='';busy=false;retakeBtns();
@@ -1061,16 +1098,17 @@ function printURL(){
   p.drawImage(pc,x+e,0,1,H,0,0,x+e,H);p.drawImage(pc,x+w-e-1,0,1,H,x+w-e,0,W-x-w+e,H);
   return pc.toDataURL('image/png');
 }
-function doPrint(){if(!shots.length||busy)return;$('printImg').src=printURL();setTimeout(()=>window.print(),150)}
+function doPrint(){if(!shots.length||busy||!printOn())return;$('printImg').src=printURL();setTimeout(()=>window.print(),150)}
 $('print').onclick=doPrint;
 $('save').onclick=()=>{const a=document.createElement('a');a.href=cv.toDataURL('image/jpeg',.95);a.download='photobooth-'+Date.now()+'.jpg';a.click()};
 $('again').onclick=$('go').onclick=shoot;
 ['frame','caption','bw'].forEach(id=>$(id).oninput=render);
 document.addEventListener('keydown',e=>{
   if(e.target.tagName==='INPUT'||!$('loginScr').classList.contains('hide'))return;
+  if(introDone){if(e.code==='Space'||e.code==='Enter'){e.preventDefault();introDone()}return}
   if(reviewDone){
     if(e.code==='Space'||e.code==='Enter'){e.preventDefault();reviewDone('ok')}
-    else if(e.key==='r'||e.key==='R'||e.code==='Backspace'){e.preventDefault();reviewDone('retake')}
+    else if(e.key==='r'||e.key==='R'||e.code==='Backspace'){e.preventDefault();tryRetake()}
     return;
   }
   if($('welcomeScr').classList.contains('show')){
@@ -1085,7 +1123,7 @@ document.addEventListener('keydown',e=>{
   }
   if($('resScr').classList.contains('show')){
     if(e.key==='p'||e.key==='P'){e.preventDefault();doPrint()}
-    else if(e.key==='r'||e.key==='R'){e.preventDefault();reshoot()}
+    else if((e.key==='r'||e.key==='R')&&retakeMax()===Infinity){e.preventDefault();reshoot()}
     else if(e.code==='Space'||e.code==='Enter'){e.preventDefault();finishResult()}
     return;
   }
@@ -1104,7 +1142,14 @@ $('cfgCancel').onclick=()=>$('cfg').close();
 $('cfgSave').onclick=()=>{try{localStorage.setItem('pbCloud',JSON.stringify({url:$('cfgUrl').value.trim(),key:$('cfgKey').value.trim(),auto:$('cfgAuto').checked}))}catch(e){}$('cfg').close();$('cloudMsg').textContent='已儲存雲端設定 ✓'};
 $('qrBox').onclick=()=>$('qrBox').style.display='none';
 /* 先在雲端開資料夾、馬上顯示 QR Code，再把照片、GIF、影片排隊在背景上傳 */
-let upChain=Promise.resolve(),upPending=0,curJob=0;
+/* 上傳排隊：照片、GIF 優先；花絮影片檔案大，排在最後，有新的照片要傳時會先讓照片插隊 */
+let upPending=0,curJob=0,upBusy=false;const upQ=[],upQLow=[];
+function enqueue(task,low){upPending++;upStatus();(low?upQLow:upQ).push(task);pump()}
+async function pump(){
+  if(upBusy)return;upBusy=true;
+  while(upQ.length||upQLow.length){const t=upQ.length?upQ.shift():upQLow.shift();try{await t()}catch(e){}finally{upPending--;upStatus()}}
+  upBusy=false;
+}
 function upStatus(){const el=$('upBadge');el.textContent=upPending?`☁️ 背景上傳中…（剩 ${upPending} 個檔案）`:'';el.style.display=upPending?'block':'none'}
 addEventListener('beforeunload',e=>{if(upPending){e.preventDefault();e.returnValue=''}});
 async function post(c,body){
@@ -1143,20 +1188,27 @@ async function upload(){
     return;
   }
   try{showQR(dir.url)}catch(e){say(e.message);return}
-  say('📲 掃描 QR Code！照片、動畫、影片會陸續出現在資料夾裡');
-  const put=(name,mime,getData)=>{
-    upPending++;upStatus();
-    upChain=upChain.then(async()=>{
+  say('📲 掃描 QR Code！照片和動態 GIF 會陸續出現在資料夾裡');
+  let left=0;
+  const doneMsg=()=>{if(--left===0&&curJob===job&&$('resScr').classList.contains('show'))$('resQrMsg').textContent='✅ 照片和動畫都上傳好了，掃描 QR Code 下載'};
+  const put=(name,mime,getData)=>{left++;
+    enqueue(async()=>{
       try{const data=await getData();if(!data)return;
         const j=await post(c,{action:'put',folderId:dir.id,name,mime,data});if(!j.ok)throw new Error(j.error||'失敗')}
       catch(e){$('cloudMsg').textContent=name+' 上傳失敗：'+e.message}
-      finally{upPending--;upStatus()}
+      finally{doneMsg()}
     });
   };
   put(`拍貼-${stamp}.jpg`,'image/jpeg',async()=>jpg);
   if(wantGif)put(`動態-${stamp}.gif`,'image/gif',async()=>blobB64(await encodeGif(fr)));
-  if(vid)put(`花絮-${stamp}.${vid.type.includes('mp4')?'mp4':'webm'}`,vid.type,async()=>blobB64(vid));
-  upChain.then(()=>{if(curJob===job&&$('resScr').classList.contains('show'))$('resQrMsg').textContent='✅ 全部上傳完成，掃描 QR Code 下載'});
+  // 花絮影片不放進 QR Code 的資料夾，統一放到雲端「全部花絮影片」大資料夾，最後才慢慢傳
+  if(vid){const name=`花絮-${stamp}.${vid.type.includes('mp4')?'mp4':'webm'}`;
+    enqueue(async()=>{
+      try{const data=await blobB64(vid);let j=await post(c,{action:'put',shared:'全部花絮影片',name,mime:vid.type,data});
+        if(!j.ok&&j.error!=='密碼不對')j=await post(c,{action:'put',folderId:dir.id,name,mime:vid.type,data}); // 舊版雲端程式：放回這組的資料夾
+        if(!j.ok)throw new Error(j.error||'失敗')}
+      catch(e){$('cloudMsg').textContent=name+' 上傳失敗：'+e.message}
+    },true);}
 }
 $('up').onclick=upload;
 pick(KEEP[0]);
