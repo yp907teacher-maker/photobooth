@@ -6,7 +6,7 @@
 <title>拍貼機</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Zen+Maru+Gothic:wght@700&family=Noto+Serif+TC:wght@900&family=Gaegu:wght@700&family=Mountains+of+Christmas:wght@700&family=Noto+Sans+TC:wght@400;700;900&family=Cormorant+Garamond:ital,wght@1,600&family=Rubik+Bubbles&family=Anton&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Zen+Maru+Gothic:wght@700;900&family=Noto+Serif+TC:wght@900&family=Gaegu:wght@700&family=Mountains+of+Christmas:wght@700&family=Noto+Sans+TC:wght@400;700;900&family=Cormorant+Garamond:ital,wght@1,600&family=Rubik+Bubbles&family=Anton&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#1b1420;--ink:#fff;--pink:#ff8fb1;--mint:#7fe0c4}
 *{box-sizing:border-box}
@@ -270,6 +270,43 @@ function noteTag(x,y,str,rot,bg){
   ctx.fillStyle='#3a2a2a';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(str,0,2);ctx.restore();
 }
 function arrowDoodle(x,y,len,rot,col){ctx.save();ctx.translate(x,y);ctx.rotate(rot);ctx.strokeStyle=col;ctx.lineWidth=4;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(len*.5,-len*.35,len,0);ctx.moveTo(len,0);ctx.lineTo(len-14,-10);ctx.moveTo(len,0);ctx.lineTo(len-16,8);ctx.stroke();ctx.restore()}
+/* ---------- 漫畫兔兔：粗黑線漫畫風（原創角色） ---------- */
+const INK='#2b2320';
+function inkStroke(w){ctx.lineWidth=w||6;ctx.strokeStyle=INK;ctx.lineJoin='round';ctx.lineCap='round';ctx.stroke()}
+function wobblyRect(x,y,w,h,j){ctx.beginPath();const pts=[];const st=46;
+  for(let t=0;t<w;t+=st)pts.push([x+t,y+(rnd()-.5)*j]);for(let t=0;t<h;t+=st)pts.push([x+w+(rnd()-.5)*j,y+t]);
+  for(let t=w;t>0;t-=st)pts.push([x+t,y+h+(rnd()-.5)*j]);for(let t=h;t>0;t-=st)pts.push([x+(rnd()-.5)*j,y+t]);
+  pts.forEach(([a,b],i)=>i?ctx.lineTo(a,b):ctx.moveTo(a,b));ctx.closePath()}
+function cFace(x,y,s,mood){
+  if(mood==='wink'){ctx.beginPath();ctx.moveTo(x-s*.34,y-s*.02);ctx.lineTo(x-s*.2,y+s*.04);ctx.lineTo(x-s*.34,y+s*.1);inkStroke(5);dot(x+s*.27,y+s*.04,s*.075,INK)}
+  else if(mood==='happy'){for(const d of[-1,1]){ctx.beginPath();ctx.arc(x+d*s*.27,y+s*.08,s*.09,Math.PI*1.1,Math.PI*1.9);inkStroke(5)}}
+  else{dot(x-s*.27,y+s*.04,s*.075,INK);dot(x+s*.27,y+s*.04,s*.075,INK);dot(x-s*.25,y+s*.01,s*.025,'#fff');dot(x+s*.29,y+s*.01,s*.025,'#fff')}
+  ctx.beginPath();ctx.arc(x-s*.06,y+s*.2,s*.06,.1,Math.PI-.1);ctx.arc(x+s*.06,y+s*.2,s*.06,.1,Math.PI-.1);inkStroke(4);
+  dot(x-s*.48,y+s*.22,s*.1,'rgba(255,120,150,.55)');dot(x+s*.48,y+s*.22,s*.1,'rgba(255,120,150,.55)');
+}
+function cPaws(x,y,s,col){for(const d of[-1,1]){ctx.beginPath();ctx.ellipse(x+d*s*.36,y,s*.18,s*.13,0,0,7);ctx.fillStyle=col;ctx.fill();inkStroke(5)}}
+function cBunny(x,y,s,mood,col){col=col||'#fff';
+  for(const d of[-1,1]){ctx.beginPath();ctx.ellipse(x+d*s*.3,y-s*.85,s*.17,s*.48,d*.18,0,7);ctx.fillStyle=col;ctx.fill();inkStroke(6);
+    ctx.beginPath();ctx.ellipse(x+d*s*.3,y-s*.8,s*.07,s*.3,d*.18,0,7);ctx.fillStyle='#ffb3c6';ctx.fill()}
+  ctx.beginPath();ctx.ellipse(x,y,s*.62,s*.52,0,0,7);ctx.fillStyle=col;ctx.fill();inkStroke(6);cFace(x,y,s,mood);
+}
+function cBear(x,y,s,mood){
+  for(const d of[-1,1]){dot(x+d*s*.46,y-s*.4,s*.18,'#e9b77c');ctx.beginPath();ctx.arc(x+d*s*.46,y-s*.4,s*.18,0,7);inkStroke(6)}
+  ctx.beginPath();ctx.ellipse(x,y,s*.62,s*.52,0,0,7);ctx.fillStyle='#e9b77c';ctx.fill();inkStroke(6);
+  ctx.beginPath();ctx.ellipse(x,y+s*.18,s*.24,s*.17,0,0,7);ctx.fillStyle='#fbe7cf';ctx.fill();
+  cFace(x,y,s,mood);dot(x,y+s*.1,s*.06,INK);
+}
+function cHeart(x,y,s,c){heartPath(ctx,x,y,s);ctx.fillStyle=c;ctx.fill();inkStroke(5)}
+function cMug(x,y,s){ctx.beginPath();ctx.roundRect(x-s*.4,y-s*.4,s*.8,s*.8,s*.12);ctx.fillStyle='#fff';ctx.fill();inkStroke(5);
+  ctx.beginPath();ctx.arc(x+s*.48,y,s*.17,-1.3,1.3);inkStroke(5);cHeart(x,y+s*.02,s*.38,'#ff8fab');
+  for(const d of[-1,1]){ctx.beginPath();ctx.moveTo(x+d*s*.14,y-s*.55);ctx.quadraticCurveTo(x+d*s*.14+s*.1,y-s*.7,x+d*s*.14,y-s*.85);inkStroke(4)}}
+function cStar(x,y,r,c){ctx.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.5:r;ctx.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}ctx.closePath();ctx.fillStyle=c;ctx.fill();inkStroke(4)}
+function cLogo(str,x,y,maxW,size){
+  ctx.save();ctx.font=fitFont(str,maxW,size,s=>`900 ${s}px "Zen Maru Gothic","Arial Rounded MT Bold",${TC}`);ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.lineJoin='round';ctx.letterSpacing='2px';
+  ctx.lineWidth=16;ctx.strokeStyle=INK;ctx.strokeText(str,x+5,y+6);ctx.fillStyle=INK;ctx.fillText(str,x+5,y+6);
+  ctx.lineWidth=12;ctx.strokeStyle=INK;ctx.strokeText(str,x,y);ctx.fillStyle='#fff';ctx.fillText(str,x,y);
+  ctx.lineWidth=4;ctx.strokeStyle='#ffb3c6';ctx.globalAlpha=.0;ctx.restore();
+}
 const L={
  strip:{name:'經典四格',sub:'人生四格',n:4,cap:'SMILE!',two:true,draw(){
    const fc=$('frame').value,ink=luma(fc)<140?'#fff':'#2a1a2a';
@@ -470,6 +507,32 @@ const L={
      ctx.save();ctx.font=fitFont($('caption').value,480,62,s=>`400 ${s}px Anton,"Arial Narrow",sans-serif`);ctx.fillStyle='#f4f1ea';ctx.textAlign='center';ctx.letterSpacing='10px';ctx.fillText($('caption').value,ox+300+5,1700);ctx.restore();
    }
    cutLine('rgba(255,255,255,.25)');
+ }},
+ comic:{name:'漫畫兔兔',sub:'comic',n:4,cap:'YONGPING',two:true,draw(){
+   ctx.fillStyle='#fde7ec';ctx.fillRect(0,0,W,H);
+   seed=31;for(let i=0;i<260;i++)dot(rnd()*W,rnd()*H,2.2,'rgba(236,140,165,.28)');
+   const pose=[[cBunny,.82,'normal'],[cBear,.2,'happy'],[cBunny,.22,'wink'],[cBear,.8,'normal']];
+   for(let k=0;k<2;k++){const ox=k*HALF;seed=40+k;
+     cells(ox).forEach(c=>{
+       ctx.save();ctx.translate(7,8);wobblyRect(c.x,c.y,c.w,c.h,5);ctx.fillStyle='#f4a3b9';ctx.fill();ctx.restore();
+       framed(c.i,'rect',c.x,c.y,c.w,c.h,0);
+       const [fn,fx,mood]=pose[(c.i+k*2)%4],s=118,cx=c.x+c.w*fx,cy=c.y+c.h-s*.38;
+       ctx.save();ctx.beginPath();ctx.rect(c.x,c.y,c.w,c.h);ctx.clip();
+       fn(cx,cy,s,mood);cPaws(cx,c.y+c.h-s*.1,s,fn===cBear?'#e9b77c':'#fff');
+       ctx.restore();
+       wobblyRect(c.x,c.y,c.w,c.h,5);inkStroke(7);
+     });
+     cells(ox).forEach(c=>{const right=pose[(c.i+k*2)%4][1]>.5,ex=right?c.x+30:c.x+c.w-30;
+       if(c.i===0)cHeart(ex,c.y+22,54,'#ff8fab');
+       else if(c.i===1)cStar(ex,c.y+26,26,'#ffe28a');
+       else if(c.i===2){ctx.save();ctx.beginPath();ctx.rect(c.x,c.y,c.w,c.h);ctx.clip();cMug(right?c.x+70:c.x+c.w-70,c.y+c.h-60,70);ctx.restore()}
+       else{cStar(ex,c.y+24,22,'#9fd6ff');cHeart(right?c.x+c.w-30:c.x+30,c.y+26,40,'#ff8fab')}
+     });
+     ctx.save();ctx.translate(ox+22,820);ctx.rotate(-Math.PI/2);ctx.font='700 15px "Helvetica Neue",Arial,'+TC;ctx.fillStyle='rgba(43,35,32,.55)';ctx.textAlign='center';ctx.letterSpacing='4px';ctx.fillText('YONGPING PHOTO BOOTH · '+dateStr('.'),0,0);ctx.restore();
+     cLogo($('caption').value,ox+300,1690,470,96);
+     text(dateStr('.'),ox+300,1740,'700 22px '+TC,'rgba(43,35,32,.7)');
+   }
+   cutLine('rgba(43,35,32,.35)');
  }},
  xmas:{name:'聖誕節',sub:'限定版',n:4,cap:'Merry Christmas',two:true,draw(){
    ctx.fillStyle='#a8122a';ctx.fillRect(0,0,W,H);
@@ -945,7 +1008,7 @@ function holly(x,y){
 
 /* ---------- 版型選單 ---------- */
 // 系統裡有的版型（管理模式都看得到）；開始畫面要給客人選哪幾款，在管理模式上方「開始畫面樣式」勾選
-const KEEP=['xmas','brass','aura','y2k','mono','twjp','sakutung'];
+const KEEP=['xmas','brass','aura','y2k','mono','comic','twjp','sakutung'];
 const SHOW_DEFAULT=['xmas','brass','aura','y2k'];
 const shown=()=>{let a;try{a=JSON.parse(localStorage.getItem('pbShow'))}catch(e){}a=(Array.isArray(a)?a:SHOW_DEFAULT).filter(k=>KEEP.includes(k));return a.length?a:SHOW_DEFAULT};
 for(const k of Object.keys(L))if(!KEEP.includes(k))delete L[k];
