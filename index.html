@@ -270,7 +270,7 @@ function noteTag(x,y,str,rot,bg){
   ctx.fillStyle='#3a2a2a';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(str,0,2);ctx.restore();
 }
 function arrowDoodle(x,y,len,rot,col){ctx.save();ctx.translate(x,y);ctx.rotate(rot);ctx.strokeStyle=col;ctx.lineWidth=4;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(len*.5,-len*.35,len,0);ctx.moveTo(len,0);ctx.lineTo(len-14,-10);ctx.moveTo(len,0);ctx.lineTo(len-16,8);ctx.stroke();ctx.restore()}
-/* ---------- 漫畫兔兔：粗黑線漫畫風（原創角色） ---------- */
+/* ---------- 漫畫框：粗黑線漫畫風 ---------- */
 const INK='#2b2320';
 function inkStroke(w){ctx.lineWidth=w||6;ctx.strokeStyle=INK;ctx.lineJoin='round';ctx.lineCap='round';ctx.stroke()}
 function wobblyRect(x,y,w,h,j){ctx.beginPath();const pts=[];const st=46;
@@ -508,25 +508,20 @@ const L={
    }
    cutLine('rgba(255,255,255,.25)');
  }},
- comic:{name:'漫畫兔兔',sub:'comic',n:4,cap:'YONGPING',two:true,draw(){
+ comic:{name:'漫畫框',sub:'comic',n:4,cap:'YONGPING',two:true,draw(){
    ctx.fillStyle='#fde7ec';ctx.fillRect(0,0,W,H);
    seed=31;for(let i=0;i<260;i++)dot(rnd()*W,rnd()*H,2.2,'rgba(236,140,165,.28)');
-   const pose=[[cBunny,.82,'normal'],[cBear,.2,'happy'],[cBunny,.22,'wink'],[cBear,.8,'normal']];
    for(let k=0;k<2;k++){const ox=k*HALF;seed=40+k;
      cells(ox).forEach(c=>{
        ctx.save();ctx.translate(7,8);wobblyRect(c.x,c.y,c.w,c.h,5);ctx.fillStyle='#f4a3b9';ctx.fill();ctx.restore();
        framed(c.i,'rect',c.x,c.y,c.w,c.h,0);
-       const [fn,fx,mood]=pose[(c.i+k*2)%4],s=118,cx=c.x+c.w*fx,cy=c.y+c.h-s*.38;
-       ctx.save();ctx.beginPath();ctx.rect(c.x,c.y,c.w,c.h);ctx.clip();
-       fn(cx,cy,s,mood);cPaws(cx,c.y+c.h-s*.1,s,fn===cBear?'#e9b77c':'#fff');
-       ctx.restore();
        wobblyRect(c.x,c.y,c.w,c.h,5);inkStroke(7);
      });
-     cells(ox).forEach(c=>{const right=pose[(c.i+k*2)%4][1]>.5,ex=right?c.x+30:c.x+c.w-30;
-       if(c.i===0)cHeart(ex,c.y+22,54,'#ff8fab');
-       else if(c.i===1)cStar(ex,c.y+26,26,'#ffe28a');
-       else if(c.i===2){ctx.save();ctx.beginPath();ctx.rect(c.x,c.y,c.w,c.h);ctx.clip();cMug(right?c.x+70:c.x+c.w-70,c.y+c.h-60,70);ctx.restore()}
-       else{cStar(ex,c.y+24,22,'#9fd6ff');cHeart(right?c.x+c.w-30:c.x+30,c.y+26,40,'#ff8fab')}
+     cells(ox).forEach(c=>{const right=(c.i+k)%2===0,L0=c.x+30,R0=c.x+c.w-30,T=c.y+24,B=c.y+c.h-26;
+       if(c.i===0){cHeart(right?R0:L0,T,58,'#ff8fab');cStar(right?L0:R0,B,20,'#ffe28a')}
+       else if(c.i===1){cStar(right?L0:R0,T,28,'#ffe28a');cHeart(right?R0:L0,B,40,'#9fd6ff')}
+       else if(c.i===2){ctx.save();ctx.beginPath();ctx.rect(c.x,c.y,c.w,c.h);ctx.clip();cMug(right?c.x+c.w-62:c.x+62,c.y+c.h-56,66);ctx.restore();cStar(right?L0:R0,T,20,'#ff8fab')}
+       else{cStar(right?R0:L0,T,24,'#9fd6ff');cHeart(right?L0:R0,B,48,'#ff8fab')}
      });
      ctx.save();ctx.translate(ox+22,820);ctx.rotate(-Math.PI/2);ctx.font='700 15px "Helvetica Neue",Arial,'+TC;ctx.fillStyle='rgba(43,35,32,.55)';ctx.textAlign='center';ctx.letterSpacing='4px';ctx.fillText('YONGPING PHOTO BOOTH · '+dateStr('.'),0,0);ctx.restore();
      cLogo($('caption').value,ox+300,1690,470,96);
