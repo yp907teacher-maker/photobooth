@@ -523,7 +523,6 @@ const L={
        else if(c.i===2){ctx.save();ctx.beginPath();ctx.rect(c.x,c.y,c.w,c.h);ctx.clip();cMug(right?c.x+c.w-62:c.x+62,c.y+c.h-56,66);ctx.restore();cStar(right?L0:R0,T,20,'#ff8fab')}
        else{cStar(right?R0:L0,T,24,'#9fd6ff');cHeart(right?L0:R0,B,48,'#ff8fab')}
      });
-     ctx.save();ctx.translate(ox+22,820);ctx.rotate(-Math.PI/2);ctx.font='700 15px "Helvetica Neue",Arial,'+TC;ctx.fillStyle='rgba(43,35,32,.55)';ctx.textAlign='center';ctx.letterSpacing='4px';ctx.fillText('YONGPING PHOTO BOOTH · '+dateStr('.'),0,0);ctx.restore();
      cLogo($('caption').value,ox+300,1690,470,96);
      text(dateStr('.'),ox+300,1740,'700 22px '+TC,'rgba(43,35,32,.7)');
    }
