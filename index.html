@@ -6,7 +6,7 @@
 <title>拍貼機</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Zen+Maru+Gothic:wght@700&family=Noto+Serif+TC:wght@900&family=Gaegu:wght@700&family=Mountains+of+Christmas:wght@700&family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Zen+Maru+Gothic:wght@700&family=Noto+Serif+TC:wght@900&family=Gaegu:wght@700&family=Mountains+of+Christmas:wght@700&family=Noto+Sans+TC:wght@400;700;900&family=Cormorant+Garamond:ital,wght@1,600&family=Rubik+Bubbles&family=Anton&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#1b1420;--ink:#fff;--pink:#ff8fb1;--mint:#7fe0c4}
 *{box-sizing:border-box}
@@ -143,6 +143,7 @@ body.shooting{background:var(--deco,none),linear-gradient(160deg,#fdf8f1,#f3e9da
   <label>重拍次數 <select id="retakeMax"><option value="0">不能重拍</option><option value="1">1 次</option><option value="2">2 次</option><option value="3" selected>3 次</option><option value="5">5 次</option><option value="99">不限</option></select></label>
   <label><input type="checkbox" id="printOn" checked> 列印按鈕</label>
   <label><input type="checkbox" id="introOn" checked> 拍前說明</label>
+  <span id="showTpls">開始畫面樣式：</span>
 </header>
 <main>
   <div id="stageWrap"><div id="stage">
@@ -230,6 +231,45 @@ function rrect(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
 let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
 
 /* ---------- 版型 ---------- */
+/* ---------- 光暈、Y2K 用的小工具 ---------- */
+function heartPath(g,x,y,s){g.beginPath();g.moveTo(x,y+s*.42);g.bezierCurveTo(x-s*.62,y,x-s*.5,y-s*.48,x,y-s*.22);g.bezierCurveTo(x+s*.5,y-s*.48,x+s*.62,y,x,y+s*.42);g.closePath()}
+/* ---------- 流行風格參考後的原創設計：漸層光暈、Y2K 鉻金屬、手帳拼貼收據 ---------- */
+function auraBg(cols,seedv){
+  ctx.fillStyle='#fbf7ff';ctx.fillRect(0,0,W,H);
+  seed=seedv;ctx.save();ctx.filter='blur(90px)';
+  for(let i=0;i<14;i++){ctx.fillStyle=cols[i%cols.length];ctx.globalAlpha=.75;ctx.beginPath();ctx.arc(rnd()*W,rnd()*H,180+rnd()*200,0,7);ctx.fill()}
+  ctx.restore();ctx.globalAlpha=1;
+  seed=seedv+5;ctx.globalAlpha=.08;for(let i=0;i<9000;i++){ctx.fillStyle=rnd()<.5?'#000':'#fff';ctx.fillRect(rnd()*W,rnd()*H,2,2)}ctx.globalAlpha=1;
+}
+function spark4(x,y,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(x,y-r);ctx.quadraticCurveTo(x+r*.12,y-r*.12,x+r,y);ctx.quadraticCurveTo(x+r*.12,y+r*.12,x,y+r);ctx.quadraticCurveTo(x-r*.12,y+r*.12,x-r,y);ctx.quadraticCurveTo(x-r*.12,y-r*.12,x,y-r);ctx.fill()}
+function chromeFill(x0,y0,x1,y1){const g=ctx.createLinearGradient(x0,y0,x1,y1);[[0,'#ffffff'],[.22,'#bfc6d6'],[.4,'#f7f9ff'],[.55,'#8c93a8'],[.72,'#e9edf7'],[1,'#a3abc0']].forEach(([o,c])=>g.addColorStop(o,c));return g}
+function chromeStar(x,y,r,rot){
+  ctx.save();ctx.translate(x,y);ctx.rotate(rot||0);ctx.beginPath();
+  for(let i=0;i<8;i++){const a=-Math.PI/2+i*Math.PI/4,rr=i%2?r*.28:r;ctx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr)}ctx.closePath();
+  ctx.shadowColor='rgba(80,40,140,.35)';ctx.shadowBlur=14;ctx.fillStyle=chromeFill(-r,-r,r,r);ctx.fill();ctx.shadowColor='transparent';
+  ctx.lineWidth=3;ctx.strokeStyle='#fff';ctx.stroke();ctx.restore();
+}
+function chromeHeart(x,y,s,rot){
+  ctx.save();ctx.translate(x,y);ctx.rotate(rot||0);heartPath(ctx,0,0,s);
+  ctx.shadowColor='rgba(80,40,140,.35)';ctx.shadowBlur=14;ctx.fillStyle=chromeFill(-s/2,-s/2,s/2,s/2);ctx.fill();ctx.shadowColor='transparent';
+  ctx.lineWidth=3;ctx.strokeStyle='#fff';ctx.stroke();
+  ctx.fillStyle='rgba(255,255,255,.8)';ctx.beginPath();ctx.ellipse(-s*.18,-s*.12,s*.08,s*.13,-.6,0,7);ctx.fill();ctx.restore();
+}
+function bubbleText(str,x,y,maxW,size){
+  ctx.save();ctx.font=fitFont(str,maxW,size,s=>`400 ${s}px "Rubik Bubbles","Arial Rounded MT Bold",${TC}`);ctx.textAlign='center';ctx.lineJoin='round';
+  ctx.lineWidth=18;ctx.strokeStyle='#5b2a86';ctx.strokeText(str,x,y+4);
+  ctx.lineWidth=12;ctx.strokeStyle='#fff';ctx.strokeText(str,x,y);
+  const m=ctx.measureText(str),g=ctx.createLinearGradient(x,y-60,x,y+10);[[0,'#ff9de2'],[.5,'#b8a6ff'],[1,'#7ee0ff']].forEach(([o,c])=>g.addColorStop(o,c));
+  ctx.fillStyle=g;ctx.fillText(str,x,y);ctx.restore();
+}
+function tape(x,y,w,rot,c){ctx.save();ctx.translate(x,y);ctx.rotate(rot);ctx.fillStyle=c;ctx.globalAlpha=.85;ctx.beginPath();
+  ctx.moveTo(-w/2,-16);for(let i=0;i<=6;i++)ctx.lineTo(-w/2+(i%2?4:0),-16+i*32/6);ctx.lineTo(w/2,16);for(let i=6;i>=0;i--)ctx.lineTo(w/2-(i%2?4:0),-16+i*32/6);ctx.closePath();ctx.fill();ctx.restore()}
+function noteTag(x,y,str,rot,bg){
+  ctx.save();ctx.translate(x,y);ctx.rotate(rot);ctx.font='600 34px Caveat, cursive';const w=ctx.measureText(str).width+34;
+  ctx.shadowColor='rgba(0,0,0,.15)';ctx.shadowBlur=6;ctx.shadowOffsetY=2;ctx.fillStyle=bg;ctx.fillRect(-w/2,-24,w,48);ctx.shadowColor='transparent';
+  ctx.fillStyle='#3a2a2a';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(str,0,2);ctx.restore();
+}
+function arrowDoodle(x,y,len,rot,col){ctx.save();ctx.translate(x,y);ctx.rotate(rot);ctx.strokeStyle=col;ctx.lineWidth=4;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(len*.5,-len*.35,len,0);ctx.moveTo(len,0);ctx.lineTo(len-14,-10);ctx.moveTo(len,0);ctx.lineTo(len-16,8);ctx.stroke();ctx.restore()}
 const L={
  strip:{name:'經典四格',sub:'人生四格',n:4,cap:'SMILE!',two:true,draw(){
    const fc=$('frame').value,ink=luma(fc)<140?'#fff':'#2a1a2a';
@@ -397,6 +437,39 @@ const L={
      text(dateStr(),ox+300,1724,'24px '+TC,'#e2462f');
    }
    cutLine('#fff6');
+ }},
+ aura:{name:'光暈漸層',sub:'aura',n:4,cap:'YONGPING',two:true,draw(){
+   auraBg(['#ffb3d9','#c9b6ff','#ffd8a8','#a8e6ff','#ffc2c2'],101);
+   for(let k=0;k<2;k++){const ox=k*HALF;
+     seed=103+k;for(let j=0;j<10;j++){const side=j%2,x=ox+(side?568+rnd()*20:12+rnd()*20),y=40+rnd()*1520;spark4(x,y,8+rnd()*10,'rgba(255,255,255,.95)')}
+     cells(ox).forEach(c=>{ctx.save();ctx.shadowColor='rgba(120,80,160,.18)';ctx.shadowBlur=18;ctx.shadowOffsetY=6;rrect(c.x-6,c.y-6,c.w+12,c.h+12,14);ctx.fillStyle='rgba(255,255,255,.9)';ctx.fill();ctx.restore();framed(c.i,'round',c.x,c.y,c.w,c.h,0)});
+     ctx.save();ctx.letterSpacing='6px';text($('caption').value,ox+300,1694,fitFont($('caption').value,440,96,s=>`italic 600 ${s}px "Cormorant Garamond",serif`),'#5b3f7a');ctx.restore();
+     ctx.save();ctx.font='600 20px "Helvetica Neue",Arial,'+TC;ctx.fillStyle='#8a6fae';ctx.textAlign='center';
+     ctx.fillText(dateStr('.'),ox+300,1734);ctx.restore();
+     spark4(ox+108,1660,16,'#fff');spark4(ox+492,1700,12,'#fff');spark4(ox+130,1700,8,'#fff');
+   }
+   cutLine('rgba(255,255,255,.7)');
+ }},
+ y2k:{name:'Y2K 閃亮',sub:'chrome',n:4,cap:'YONGPING',two:true,draw(){
+   const g=ctx.createLinearGradient(0,0,W,H);[[0,'#ffd6f5'],[.3,'#d9d0ff'],[.6,'#c8f1ff'],[1,'#ffe1f0']].forEach(([o,c])=>g.addColorStop(o,c));ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+   ctx.strokeStyle='rgba(120,90,200,.18)';ctx.lineWidth=2;for(let x=0;x<W;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}for(let y=0;y<H;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+   for(let k=0;k<2;k++){const ox=k*HALF;
+     cells(ox).forEach(c=>{rrect(c.x-12,c.y-12,c.w+24,c.h+24,28);ctx.fillStyle=chromeFill(c.x,c.y,c.x+c.w,c.y+c.h);ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='#fff';ctx.stroke();framed(c.i,'round',c.x,c.y,c.w,c.h,0)});
+     const pos=[[c=>[c.x+c.w-14,c.y+16],'s'],[c=>[c.x+14,c.y+c.h-14],'h'],[c=>[c.x+c.w-16,c.y+c.h-16],'s'],[c=>[c.x+16,c.y+18],'h']];
+     cells(ox).forEach((c,i)=>{const[f,t]=pos[(i+k)%4],[x,y]=f(c);t==='s'?chromeStar(x,y,44,.2):chromeHeart(x,y,64,-.25)});
+     bubbleText($('caption').value,ox+300,1700,440,92);
+     text(dateStr('.'),ox+300,1742,'800 22px '+TC,'#5b2a86');
+     chromeStar(ox+60,1640,26,0);chromeStar(ox+548,1690,20,.4);
+   }
+   cutLine('rgba(91,42,134,.4)');
+ }},
+ mono:{name:'經典黑',sub:'photo booth',n:4,cap:'PHOTO BOOTH',two:true,draw(){
+   ctx.fillStyle='#0d0d0d';ctx.fillRect(0,0,W,H);
+   for(let k=0;k<2;k++){const ox=k*HALF;
+     for(let i=0;i<4;i++)framed(i,'rect',ox+46,40+i*382,508,356,0);
+     ctx.save();ctx.font=fitFont($('caption').value,480,62,s=>`400 ${s}px Anton,"Arial Narrow",sans-serif`);ctx.fillStyle='#f4f1ea';ctx.textAlign='center';ctx.letterSpacing='10px';ctx.fillText($('caption').value,ox+300+5,1700);ctx.restore();
+   }
+   cutLine('rgba(255,255,255,.25)');
  }},
  xmas:{name:'聖誕節',sub:'限定版',n:4,cap:'Merry Christmas',two:true,draw(){
    ctx.fillStyle='#a8122a';ctx.fillRect(0,0,W,H);
@@ -871,8 +944,10 @@ function holly(x,y){
 }
 
 /* ---------- 版型選單 ---------- */
-// 目前只開放的版型（想加回其他版型，把名稱加進這個清單：strip grid film bear cloud heart note brass xmas）
-const KEEP=['xmas','brass','twjp','sakutung'];
+// 系統裡有的版型（管理模式都看得到）；開始畫面要給客人選哪幾款，在管理模式上方「開始畫面樣式」勾選
+const KEEP=['xmas','brass','aura','y2k','mono','twjp','sakutung'];
+const SHOW_DEFAULT=['xmas','brass','aura','y2k'];
+const shown=()=>{let a;try{a=JSON.parse(localStorage.getItem('pbShow'))}catch(e){}a=(Array.isArray(a)?a:SHOW_DEFAULT).filter(k=>KEEP.includes(k));return a.length?a:SHOW_DEFAULT};
 for(const k of Object.keys(L))if(!KEEP.includes(k))delete L[k];
 if(KEEP.length<2)$('layouts').style.display='none';
 if(!KEEP.some(k=>['strip','grid'].includes(k)))$('frame').closest('label').style.display='none';
@@ -1026,6 +1101,8 @@ $('retakeMax').onchange=()=>{store.set('pbRetakeMax',$('retakeMax').value);apply
 $('printOn').onchange=()=>{store.set('pbPrintOn',printOn()?'1':'0');applyPrint()};
 $('introOn').onchange=()=>store.set('pbIntro',$('introOn').checked?'1':'0');
 applyPrint();applyRetake();
+$('showTpls').insertAdjacentHTML('beforeend',KEEP.filter(k=>L[k]).map(k=>`<label><input type="checkbox" value="${k}"${shown().includes(k)?' checked':''}> ${L[k].name}${L[k].name==='聖誕節'?(k==='brass'?'（管樂）':'（紅）'):''}</label>`).join(' '));
+$('showTpls').onchange=()=>{const a=[...$('showTpls').querySelectorAll('input:checked')].map(i=>i.value);store.set('pbShow',JSON.stringify(a))};
 let retakesLeft=Infinity,introDone=null;
 function showIntro(){
   const m=retakeMax();
@@ -1116,7 +1193,7 @@ document.addEventListener('keydown',e=>{
     return;
   }
   if($('startScr').classList.contains('show')){
-    const ks=KEEP.filter(k=>L[k]),d=parseInt(e.key,10);
+    const ks=shown().filter(k=>L[k]),d=parseInt(e.key,10);
     if(d>=1&&d<=ks.length){e.preventDefault();startWith(ks[d-1])}
     else if(e.code==='Space'||e.code==='Enter'){e.preventDefault();startWith(cur)}
     return;
@@ -1211,7 +1288,7 @@ async function upload(){
     },true);}
 }
 $('up').onclick=upload;
-pick(KEEP[0]);
+pick(shown()[0]);
 /* 開始／成果／登入畫面的背景小點綴（淡淡的星星、雪花、櫻花瓣、油桐花） */
 {const pc=document.createElement('canvas');pc.width=pc.height=420;const g=pc.getContext('2d');
   let sd=9;const r=()=>(sd=sd*16807%2147483647)/2147483647;
@@ -1233,7 +1310,7 @@ function thumb(k){
 }
 function buildTpls(){
   const box=$('tplList');box.innerHTML='';
-  KEEP.filter(k=>L[k]).forEach((k,i)=>{const b=document.createElement('button');b.className='tpl';b.dataset.k=k;
+  shown().filter(k=>L[k]).forEach((k,i)=>{const b=document.createElement('button');b.className='tpl';b.dataset.k=k;
     b.appendChild(thumb(k));b.setAttribute('aria-label',L[k].name);
     const sm=document.createElement('small');sm.textContent=`${i+1}`;b.appendChild(sm);
     b.onclick=()=>startWith(k);box.appendChild(b)});
@@ -1266,8 +1343,8 @@ async function showResult(){
 }
 let deckTimer=null,deckBuilt=false;
 function buildDecks(){
-  if(deckBuilt)return;deckBuilt=true;
-  const ks=KEEP.filter(k=>L[k]);
+  const key=shown().join();if(deckBuilt===key)return;deckBuilt=key;$('wDeckL').innerHTML='';$('wDeckR').innerHTML='';
+  const ks=shown().filter(k=>L[k]);
   ks.forEach(k=>{$('wDeckL').appendChild(thumb(k))});
   ks.slice(1).concat(ks.slice(0,1)).forEach(k=>{$('wDeckR').appendChild(thumb(k))});
 }
@@ -1283,7 +1360,8 @@ function reshoot(){clearTimeout(animTimer);$('resScr').classList.remove('show');
 $('resPrint').onclick=doPrint;$('resAgain').onclick=reshoot;$('resDone').onclick=finishResult;
 $('adminBtn').onclick=()=>{guest=false;$('startScr').classList.remove('show');$('welcomeScr').classList.remove('show')};
 $('guestBtn').onclick=()=>{if(!busy)showWelcome()};
-document.fonts.ready.then(render);
+const fontsReady=Promise.all(['italic 600 40px "Cormorant Garamond"','400 40px "Rubik Bubbles"','400 40px Anton','700 40px "Mountains of Christmas"','700 40px "Noto Sans TC"'].map(f=>document.fonts.load(f).catch(()=>{}))).then(()=>document.fonts.ready);
+fontsReady.then(render);
 startCam(camSaved.get());fitStage();
 /* ---------- 登入碼：雲端網址與密碼用登入碼加密，輸入正確才解開 ---------- */
 const CLOUD_ENC={"s":"TuYhUCpxrmhDhGvcNoWlpw==","i":"4rHf5pslqh90ANyx","c":"VBjfHuP5Cfz2D5UnLtizun29NyTKT717p15htuVbEsEFV7SaMLJIvYMIk2dAB4dV4t2JU9Xzk7s8sDYXvLXcSmyTRIE3ol9fwcUaGa/p+ET+g1sND6yb5Fp1HN8lt5zNDjVYvfFMG+oIhPALPxz8nikX/8Bkhpbk8nurF3yooCHLSipxexEzzq0qmZgM3WIUSBDMqgQIxj0hqie00g=="};
@@ -1294,7 +1372,7 @@ async function unlock(code){
   const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(CLOUD_ENC.i)},key,b64(CLOUD_ENC.c));
   return JSON.parse(new TextDecoder().decode(plain));
 }
-function enterApp(){$('loginScr').classList.add('hide');document.fonts.ready.then(showWelcome)}
+function enterApp(){$('loginScr').classList.add('hide');fontsReady.then(()=>{deckBuilt=false;showWelcome()})}
 $('loginForm').onsubmit=async e=>{
   e.preventDefault();const code=$('loginCode').value.trim();if(!code)return;
   $('loginErr').textContent='確認中…';
